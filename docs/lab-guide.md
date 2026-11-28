@@ -160,12 +160,13 @@ bash infra/scale-test.sh kill 2
 bash infra/scale-test.sh stop
 ```
 
-Run k6 against the baseline stack:
+Run k6 against the deployed Floci API Gateway (this is the run recorded in `evidence/LAB-08-K6.txt`), or against the local baseline stack:
 
 ```bash
+source infra/lab7-vars.sh
+K6_BASE_URL="$API_URL" /c/Program\ Files/k6/k6.exe run k6/bdo-load-test.js
+# local baseline stack
 bash infra/scale-test.sh load
-# or
-K6_BASE_URL=http://localhost:3001 /c/Program\ Files/k6/k6.exe run k6/bdo-load-test.js
 ```
 
 The k6 thresholds match the lab: `p(95) < 500 ms` and `http_req_failed < 5%`.

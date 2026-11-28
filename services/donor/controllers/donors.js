@@ -3,7 +3,7 @@
 const { getStore, now } = require('../../../shared/context');
 const { newId } = require('../../../shared/crypto');
 const { conflict, forbidden, notFound } = require('../../../shared/errors');
-const { ok, noContent } = require('../../../shared/http');
+const { ok, noContent, runtimeName } = require('../../../shared/http');
 const { callService } = require('../../../shared/serviceClient');
 const { evaluate, validateProfile } = require('../services/eligibility');
 
@@ -61,6 +61,6 @@ async function deleteAccount(ctx) {
   return noContent();
 }
 
-async function health() { return ok({ status: 'ok', service: 'donor', time: now() }); }
+async function health() { return ok({ status: 'ok', service: 'donor', runtime: runtimeName(), time: now() }); }
 
 module.exports = { getProfile, updateProfile, getEligibility, getDonations, deleteAccount, health, requireDonor };

@@ -97,7 +97,7 @@ check('IN01', 'three services complete a real HTTP booking-to-report lifecycle',
   const orgToken = organizer.token;
 
   const driveRes = await request(driveBase).post('/api/drives').set('Authorization', `Bearer ${orgToken}`).send({
-    title: 'Integration Drive', venue: 'City Hall', city: 'Kuwait City',
+    title: 'Integration Drive', venue: 'City Hall', city: 'Cairo', area: 'Heliopolis',
     date: driveDate, description: 'End-to-end scenario'
   });
   assert.equal(driveRes.status, 201, JSON.stringify(driveRes.body));
@@ -109,7 +109,7 @@ check('IN01', 'three services complete a real HTTP booking-to-report lifecycle',
   assert.equal(slotRes.status, 201, JSON.stringify(slotRes.body));
   const slotId = slotRes.body.id;
 
-  const listed = await request(driveBase).get('/api/drives').query({ city: 'kuwait', status: 'scheduled' });
+  const listed = await request(driveBase).get('/api/drives').query({ area: 'Heliopolis', status: 'scheduled' });
   assert.equal(listed.body.count, 1);
   assert.equal(listed.body.drives[0].slots[0].available, 3);
 
@@ -233,7 +233,7 @@ check('IN02', 'real HTTP error cases cover 400/401/403/404/409', async () => {
   assert.equal(unknown.status, 404);
 
   const freshDrive = await request(driveBase).post('/api/drives').set('Authorization', `Bearer ${organizerToken}`)
-    .send({ title: 'Second Drive', venue: 'School', city: 'Kuwait', date: driveDate });
+    .send({ title: 'Second Drive', venue: 'School', city: 'Cairo', area: 'Shubra', date: driveDate });
   assert.equal(freshDrive.status, 201);
 
   const badSlot = await request(driveBase).post(`/api/drives/${freshDrive.body.id}/slots`)

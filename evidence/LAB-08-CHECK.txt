@@ -1,3 +1,4 @@
+Captured: 2026-11-28, commands: bash infra/run-floci.sh && bash infra/check-lab8.sh
 == Lab 8 BDO infrastructure checks ==
 PASS  01 AWS floci profile account 000000000000
 PASS  02 Floci health endpoint

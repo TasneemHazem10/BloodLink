@@ -23,8 +23,9 @@ BloodLink is a web application that lets an organizer publish a drive with time 
 | In scope | Out of scope |
 | --- | --- |
 | Three communicating services (Drive, Donor/Eligibility, Booking/Reminder) | Real medical records, payments, mobile app |
+| Drives held in Cairo, Egypt: each drive is in one of 12 Cairo areas, enforced by the API | Drives in other cities or countries |
 | Seat reservation with no overbooking; cancel/check-in state machine | Full production identity verification or GDPR compliance |
-| Nominatim geocoding, Turnstile bot check, Resend email (Brevo fallback) | Ambulance dispatch or hospital inventory integration |
+| Nominatim geocoding (Egypt only), Turnstile bot check, Resend email (optional Brevo fallback) | Ambulance dispatch or hospital inventory integration |
 | Local SQLite, Floci/AWS emulator and public Cloudflare Workers + Neon deployments | Guarantees of clinical accuracy; the eligibility rules are a class-project model |
 
 ---
@@ -90,7 +91,7 @@ Full endpoint tables, payloads, validation rules and status codes are in [`docs/
 
 | Method and endpoint | Sends | Validates | Expected response |
 | --- | --- | --- | --- |
-| `POST /api/drives` | title, venue, city, date, description + JWT | field lengths, real date, organizer role | `201` drive with id/status/geocode; `400`/`401`/`403` |
+| `POST /api/drives` | title, venue, area, date, description (+ optional city `Cairo`) + JWT | field lengths, real date, city must be Cairo, area must be one of the 12 Cairo areas, organizer role | `201` drive with id/status/geocode; `400`/`401`/`403` |
 | `POST /api/auth/register` | name, email, password, role, donor profile, optional Turnstile token | email, password 8–128, profile ranges, invite for organizers, bot check | `201` JWT + user; `400`/`401`/`409`/`429` |
 | `POST /api/bookings` | driveId, slotId + donor JWT | id patterns, future scheduled drive, eligibility, seat availability, duplicate | `201` booking id `driveId__donorId`; `400`/`401`/`409`/`502` |
 | `PATCH /api/bookings/:id/check-in` | outcome `attended`/`no_show` + organizer JWT | owner, status CAS, outcome enum | `200` with donation recorded on `attended`; `400`/`403`/`409` |
@@ -117,7 +118,7 @@ Nine logical tables (`bdo_users`, `bdo_donors`, `bdo_donations`, `bdo_drives`, `
 
 ## 4. Methodology / technical solution
 
-* **Languages/tools:** JavaScript (Node 22), npm workspaces, Express 5, `node:sqlite`, AWS SDK v3, esbuild/serverless-http, Cloudflare Wrangler, `@neondatabase/serverless`, Node's built-in test runner and Supertest.
+* **Languages/tools:** JavaScript (Node.js 24; Lambda runtime `nodejs24.x`), npm workspaces, Express 5, `node:sqlite`, AWS SDK v3, esbuild/serverless-http, Cloudflare Wrangler, `@neondatabase/serverless`, Node's built-in test runner and Supertest.
 * **Development process:** the repository is one npm workspace with `shared/` (router, validation, crypto, store interface, external clients) and three independent service folders. A change to a controller automatically reaches all three runtimes because each entry point mounts `services/<name>/routes.js`.
 * **Integration:** the local `npm run dev` command starts the three APIs (3001/3002/3003) and the SPA (8090) against one SQLite file with WAL. Cross-service calls go through `shared/serviceClient.js`; tests replace it with deterministic stubs while the smoke flow uses real HTTP.
 * **Testing approach:** unit tests on pure rules, API tests via Supertest, an integration test across real ports, a 22-step smoke flow that can target local or Floci, and the evidence capture script for live geocoding/rate-limit/Turnstile branches. Results are in section 9 and [`docs/testing.md`](testing.md).
@@ -130,9 +131,9 @@ Nine logical tables (`bdo_users`, `bdo_donors`, `bdo_donations`, `bdo_drives`, `
 
 | Integration | Used by / workflow | Why | Configuration |
 | --- | --- | --- | --- |
-| OpenStreetMap Nominatim | Drive creation geocodes `venue, city`; `GET /api/drives?near=&radius=` | Real coordinates, distance search and map labels | Public HTTPS endpoint with a descriptive `User-Agent`; results cached in `bdo_geocodes`; no key needed. Live evidence: `evidence/DRV-05-live-geocode.txt` |
+| OpenStreetMap Nominatim | Drive creation geocodes `<venue>, Cairo, Egypt` (`countrycodes=eg`), falling back to the area centre if the venue is unknown or outside Cairo; `GET /api/drives?near=&radius=` | Real coordinates, distance search and map labels | Public HTTPS endpoint with a descriptive `User-Agent`; results cached in `bdo_geocodes`; no key needed. Live evidence: `evidence/DRV-05-live-geocode.txt` |
 | Cloudflare Turnstile | Donor registration/login | Bot protection before an account is created or a token is issued | `TURNSTILE_SITE_KEY` injected into the SPA config; `TURNSTILE_SECRET` sent only to the Worker via a secret (env/secret store on Lambda). `TEST_MODE=1` bypasses it locally; with a secret configured and no token the API returns `401` (`evidence/DON-16-turnstile-missing-token.txt`). Live PASS: free published dummy keys, browser token accepted by `siteverify` on register (201) and login (200) (`evidence/TURNSTILE-LIVE-VALIDATION.txt`) |
-| Resend email API | Booking confirmations, cancellations and daily reminders | Real email delivery in production | `RESEND_API_KEY` (Brevo fallback: `BREVO_API_KEY`) and `EMAIL_FROM` as Worker secrets with `EMAIL_MODE=live`; without a key or with `EMAIL_MODE=log`, messages are written to the audit table and service log. Live evidence: `evidence/RESEND-LIVE-EMAIL.txt` |
+| Resend email API | Booking confirmations, cancellations and daily reminders | Real email delivery in production | `RESEND_API_KEY` (Brevo fallback: `BREVO_API_KEY`) and `EMAIL_FROM` as Worker secrets (and Floci Lambda environment) with `EMAIL_MODE=live`; without a key or with `EMAIL_MODE=log`, messages are written to the audit table and service log. With the shared sender `onboarding@resend.dev` only the Resend account owner receives mail; other recipients get 403 and are stored as `failed`. Live evidence (public site and Floci): `evidence/RESEND-LIVE-EMAIL.txt` |
 | AWS S3 | Drive report CSV snapshots and the website bucket on Floci | Durable report artefacts and static hosting | `REPORTS_BUCKET` from Floci deployment state; path-style S3 client for the emulator |
 | Neon Postgres + Cloudflare cron | Data layer and 06:00 daily reminder trigger on the public deployment | Managed serverless database and scheduled job | `DATABASE_URL` and Worker secrets; Cron Trigger declared in `services/booking/wrangler.toml`; a scheduled run was not separately captured. Manual Reminder button and `POST /internal/reminders/daily` verified. |
 
@@ -142,7 +143,7 @@ Every credential is read from an environment variable by `shared/config.js`; no 
 
 ## 6. Deployment approach
 
-**Verified — Floci / AWS emulator (service-based, containers).** The repo-owned `infra/floci/docker-compose.yml` starts `bdo-floci` from `floci/floci:latest-compat` with hybrid storage, the Docker socket and a persistent `floci-data` volume (`evidence/FLOCI-DOCKER.txt`). `npm run zip:all` creates three Lambda zips; `bash infra/deploy-all.sh` creates nine DynamoDB tables, three Lambdas (`bdo-drive-service`, `bdo-donor-service`, `bdo-booking-service`), two S3 buckets (`bdo-drive-reports`, `bdo-web`), IAM roles/policies, CloudWatch log groups and an EventBridge rule. API Gateway base URL: `http://079d67cedb.execute-api.localhost.floci.io:4566`. Website: `http://localhost:4566/bdo-web/index.html`. Health checks, drive list and 22/22 smoke steps passed with `ALL CHECKS PASSED` (re-verified 25 Nov 2026 in `evidence/FLOCI-SMOKE.txt`, report `storage:"s3"`). Resource details and screenshots checklist: [`docs/deployment.md`](deployment.md).
+**Verified — Floci / AWS emulator (service-based, containers).** The repo-owned `infra/floci/docker-compose.yml` starts `bdo-floci` from `floci/floci:latest-compat` with hybrid storage, the Docker socket and a persistent `floci-data` volume (`evidence/FLOCI-DOCKER.txt`). `npm run zip:all` creates three Lambda zips; `bash infra/deploy-all.sh` creates nine DynamoDB tables, three Lambdas (`bdo-drive-service`, `bdo-donor-service`, `bdo-booking-service`), two S3 buckets (`bdo-drive-reports`, `bdo-web`), IAM roles/policies, CloudWatch log groups and an EventBridge rule. API Gateway base URL: `http://f342df2e45.execute-api.localhost.floci.io:4566`. Website: `http://localhost:4566/bdo-web/index.html`. Health checks, drive list and 22/22 smoke steps passed with `ALL CHECKS PASSED` (re-verified 28 Nov 2026 in `evidence/FLOCI-SMOKE.txt`, report `storage:"s3"`). Resource details and screenshots checklist: [`docs/deployment.md`](deployment.md).
 
 **Verified — public Cloudflare Workers + Neon (serverless/PaaS).** The deployed website is **https://bdo-organizer.bdo-organizer.workers.dev** and the three service URLs are `https://bdo-drive.bdo-organizer.workers.dev`, `https://bdo-donor.bdo-organizer.workers.dev` and `https://bdo-booking.bdo-organizer.workers.dev`. The SPA is served as Cloudflare Workers static assets; the supplied Neon database stores the nine JSONB tables. All three health endpoints return 200 with the correct CORS origin, the deployed `frontend/js/config.js` points to the public Workers, and `npm run smoke` returns **22/22 PASS** against the public deployment. Evidence: `evidence/PUBLIC-DEPLOYMENT.txt`, `evidence/PUBLIC-SMOKE.txt`, `evidence/PUBLIC-E2E-home.png`, `evidence/PUBLIC-E2E-drives.png`, `evidence/RESEND-LIVE-EMAIL.txt`.
 
@@ -170,7 +171,7 @@ To complete this section: make one real commit per student on their branch with 
 
 ## 9. Testing
 
-`npm test` → **59 tests, 59 pass, 0 fail** (seven test files). Local smoke → **22/22 PASS**. Floci smoke through API Gateway → **22/22 PASS**, report `storage:"s3"`. Public Cloudflare + Neon smoke → **22/22 PASS** with report `storage:"database"`. Evidence files: `evidence/NPM-TEST.txt`, `evidence/LOCAL-SMOKE.txt`, `evidence/DRV-05-live-geocode.txt`, `evidence/DON-14-rate-limit.txt`, `evidence/DON-16-turnstile-missing-token.txt`, `evidence/TURNSTILE-LIVE-VALIDATION.txt`, `evidence/TURNSTILE-LIVE-*.png`, `evidence/FLOCI-SMOKE.txt`, `evidence/PUBLIC-DEPLOYMENT.txt`, `evidence/PUBLIC-SMOKE.txt`, `evidence/PUBLIC-E2E-home.png`, `evidence/PUBLIC-E2E-drives.png`, `evidence/PUBLIC-E2E-CAPTURE.txt`, `evidence/LAB-07-CHECK.txt`, `evidence/LAB-08-CHECK.txt`, `evidence/LAB-08-K6.txt`, `evidence/RESEND-LIVE-EMAIL.txt`. Full case-by-case table with actual results and evidence links: [`docs/testing.md`](testing.md).
+`npm test` → **60 tests, 60 pass, 0 fail** (seven test files). Local smoke → **22/22 PASS**. Floci smoke through API Gateway → **22/22 PASS**, report `storage:"s3"`. Public Cloudflare + Neon smoke → **22/22 PASS** with report `storage:"database"`. Evidence files: `evidence/NPM-TEST.txt`, `evidence/LOCAL-SMOKE.txt`, `evidence/DRV-05-live-geocode.txt`, `evidence/DON-14-rate-limit.txt`, `evidence/DON-16-turnstile-missing-token.txt`, `evidence/TURNSTILE-LIVE-VALIDATION.txt`, `evidence/TURNSTILE-LIVE-*.png`, `evidence/FLOCI-SMOKE.txt`, `evidence/PUBLIC-DEPLOYMENT.txt`, `evidence/PUBLIC-SMOKE.txt`, `evidence/PUBLIC-E2E-home.png`, `evidence/PUBLIC-E2E-drives.png`, `evidence/PUBLIC-E2E-CAPTURE.txt`, `evidence/LAB-07-CHECK.txt`, `evidence/LAB-08-CHECK.txt`, `evidence/LAB-08-K6.txt`, `evidence/RESEND-LIVE-EMAIL.txt`. Full case-by-case table with actual results and evidence links: [`docs/testing.md`](testing.md).
 
 | Case group | Covered | Result |
 | --- | --- | --- |
@@ -197,6 +198,7 @@ Open items with reason and proposed improvement are tracked in [`docs/limitation
 | In-memory login rate limiter and in-process reminder state | Simplifies three-runtime compatibility | Add Cloudflare WAF rate limiting and a shared durable store |
 | DynamoDB/Neon `search()` uses scan/filter rather than indexes | Document-model simplicity | Add GSIs/columns and pagination |
 | Recovery window if the process crashes between reserve and insert | Compensating release cannot run after a hard crash | Make reservation idempotent with a TTL hold |
+| Emails reach only the Resend account owner | Resend's free shared sender `onboarding@resend.dev` is limited to the account owner's address; no domain is owned and Brevo sign-up failed on phone verification | Verify a domain in Resend and set `EMAIL_FROM` to it; no code change needed |
 | Domain-bound production Turnstile widget not configured | Live validation used Cloudflare's free published dummy keys, not a domain-bound widget | Optional: create a free Turnstile widget in Cloudflare and replace the dummy site/secret keys; no payment is required |
 
 ---

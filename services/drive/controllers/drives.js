@@ -3,7 +3,7 @@
 const { getStore, now } = require('../../../shared/context');
 const { newId } = require('../../../shared/crypto');
 const { badRequest, conflict, unavailable } = require('../../../shared/errors');
-const { ok, created, noContent } = require('../../../shared/http');
+const { ok, created, noContent, runtimeName } = require('../../../shared/http');
 const { idParam, dateField } = require('../../../shared/validate');
 const { geocode } = require('../../../shared/external/geo');
 const { callService } = require('../../../shared/serviceClient');
@@ -42,6 +42,12 @@ async function listDrives(ctx) {
   });
 }
 
+// The Cairo areas a drive can be held in. The frontend loads its dropdowns from
+// here, so the list lives in one place (driveRules.js).
+async function listAreas() {
+  return ok({ city: rules.CITY, areas: rules.CAIRO_AREAS });
+}
+
 async function getDrive(ctx) {
   const id = idParam(ctx.params);
   const drive = rules.requireDrive(await store().get('bdo_drives', id));
@@ -51,17 +57,16 @@ async function getDrive(ctx) {
 async function createDrive(ctx) {
   const input = rules.validateDriveInput(ctx.body || {});
   const user = ctx.user;
-  const place = `${input.venue}, ${input.city}`;
-  const point = await geocode(place);
+  const point = await rules.locate(input, geocode);
   const drive = {
     id: newId('drv'),
     ...input,
     organizerId: user.id,
     organizerName: user.name || user.email,
     status: 'scheduled',
-    lat: point ? point.lat : null,
-    lon: point ? point.lon : null,
-    locationLabel: point ? point.label : place,
+    lat: point.lat,
+    lon: point.lon,
+    locationLabel: point.label,
     createdAt: now()
   };
   await store().put('bdo_drives', drive);
@@ -74,9 +79,9 @@ async function updateDrive(ctx) {
   rules.assertOwner(drive, ctx.user);
   rules.assertEditable(drive);
   const input = rules.validateDriveInput({ ...drive, ...(ctx.body || {}) });
-  const addressChanged = input.venue !== drive.venue || input.city !== drive.city;
+  const addressChanged = input.venue !== drive.venue || input.city !== drive.city || input.area !== drive.area;
   let point = { lat: drive.lat, lon: drive.lon, label: drive.locationLabel };
-  if (addressChanged) point = await geocode(`${input.venue}, ${input.city}`) || { lat: null, lon: null, label: '' };
+  if (addressChanged) point = await rules.locate(input, geocode);
   const updated = await store().update('bdo_drives', id, {
     ...input,
     lat: point.lat,
@@ -229,11 +234,11 @@ async function internalCancellations(ctx) {
 }
 
 async function health() {
-  return ok({ status: 'ok', service: 'drive', time: now() });
+  return ok({ status: 'ok', service: 'drive', runtime: runtimeName(), time: now() });
 }
 
 module.exports = {
-  listDrives, getDrive, createDrive, updateDrive, changeStatus, deleteDrive,
+  listDrives, listAreas, getDrive, createDrive, updateDrive, changeStatus, deleteDrive,
   createSlot, updateSlot, deleteSlot, getReport, listReports,
   internalGetDrive, reserveSeat, releaseSeat, internalStats, internalCancellations, health
 };

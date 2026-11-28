@@ -1,4 +1,4 @@
-Captured: 2026-11-24T22:31:02.987Z
+Captured: 2026-11-28T15:52:49.534Z
 Secrets/tokens are redacted. Dummy values are labelled.
 
 DON-14 - login rate limit (8 attempts allowed, 9th blocked)

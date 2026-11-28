@@ -54,6 +54,8 @@ async function createBooking(ctx) {
     startTime: slot.startTime,
     endTime: slot.endTime,
     venue: drive.venue,
+    area: drive.area || '',
+    city: drive.city || 'Cairo',
     donorName: eligibility.donor ? eligibility.donor.name : ctx.user.name,
     donorEmail: eligibility.donor ? eligibility.donor.email : ctx.user.email,
     bloodType: eligibility.donor ? eligibility.donor.bloodType : null,

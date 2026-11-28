@@ -21,10 +21,10 @@ For the Cloud Labs command order (Docker/Git Bash/`floci` profile → Lambda `la
 ## Verified results (25 Nov 2026)
 
 * Local website: `http://localhost:8090`; APIs: `3001` drive, `3002` donor, `3003` booking. The seed's final message now prints `http://localhost:8090` (the 8080 conflict was resolved by using 8090).
-* `npm test`: **59 tests, 59 pass, 0 fail**, across `tests/{booking-api,donor-api,drive-api,integration,pending-evidence,runtime-robustness,shared-rules}.test.js`.
+* `npm test`: **60 tests, 60 pass, 0 fail**, across `tests/{booking-api,donor-api,drive-api,integration,pending-evidence,runtime-robustness,shared-rules}.test.js`.
 * Local smoke `scripts/smoke.mjs`: **22 PASS** (register/login, drive and slot, eligibility, booking `201`, duplicate `409`, reminders 1 sent + 1 skipped, check-in `attended`, donation recorded, report `{booked:1,attended:1,turnout:100,storage:"database"}`, and 401/403/404/400/409 cases). It creates fresh accounts each run and supports `BDO_API_URL` for Floci.
 * The repo-owned Docker Compose stack starts `bdo-floci` (`floci/floci:latest-compat`, hybrid storage, port `4566`, persistent `floci-data` volume); container health, image, mounts and gateway URL are recorded in `evidence/FLOCI-DOCKER.txt`.
-* `bash infra/deploy-all.sh` now completes: **ALL CHECKS PASSED** — drive/donor/booking health 200, drive list 200, website 200, Floci dashboard 200. API Gateway: `http://079d67cedb.execute-api.localhost.floci.io:4566`; 9 DynamoDB tables, 3 `bdo-*` Lambdas, `bdo-drive-reports` and `bdo-web` S3 buckets.
+* `bash infra/deploy-all.sh` now completes: **ALL CHECKS PASSED** — drive/donor/booking health 200, drive list 200, website 200, Floci dashboard 200. API Gateway: `http://f342df2e45.execute-api.localhost.floci.io:4566`; 9 DynamoDB tables, 3 `bdo-*` Lambdas, `bdo-drive-reports` and `bdo-web` S3 buckets.
 * Floci smoke through the API Gateway: **22 PASS**, report `storage:"s3"` (`evidence/FLOCI-SMOKE.txt`).
 * Booking ids use `driveId__donorId`; `idParam()` accepts them and cancel/check-in work.
 * Public Cloudflare/Neon deployment is **live**: `https://bdo-organizer.bdo-organizer.workers.dev`; public smoke **22 PASS**, health/CORS/config/Neon evidence in `evidence/PUBLIC-DEPLOYMENT.txt` and `evidence/PUBLIC-SMOKE.txt`; public browser screenshots in `evidence/PUBLIC-E2E-*.png`. Only the demo video still needs to be recorded.
@@ -200,6 +200,16 @@ npx wrangler deploy --config services/booking/wrangler.toml # -> <BOOKING_WORKER
 
 Each `wrangler.toml` sets `main = "dist/worker.js"`, `DATA_DRIVER = "neon"`, `NODE_ENV = "production"` and `CORS_ORIGINS = "https://bdo-organizer.bdo-organizer.workers.dev"` (verified in `evidence/PUBLIC-DEPLOYMENT.txt`). All three also set `compatibility_flags = ["global_fetch_strictly_public"]`. Cross-service calls use service bindings (`env.BOOKING` in Drive; `env.DRIVE` and `env.DONOR` in Booking) to avoid preview-account `522` errors. The Booking Worker uses the `EMAIL_MODE=live` secret with a git-ignored `RESEND_API_KEY`.
 
+**Updating code without touching secrets.** Secret values cannot be read back from Cloudflare, so re-running the full script would replace `DATABASE_URL`, `JWT_SECRET`, `INTERNAL_KEY` and `ORGANIZER_INVITE` (logging everyone out and changing the invite). For code changes use the code-only mode, which bundles and deploys the three Workers and the site, and (re)sets only the email secrets given in the environment, on `bdo-booking`:
+
+```bash
+npx wrangler login
+set -a; source infra/secrets.env; set +a     # RESEND_API_KEY, EMAIL_FROM (quote values containing &)
+CF_CODE_ONLY=1 EMAIL_MODE=live \n  FRONTEND_URL=https://bdo-organizer.bdo-organizer.workers.dev \n  DRIVE_WORKER_URL=https://bdo-drive.bdo-organizer.workers.dev \n  DONOR_WORKER_URL=https://bdo-donor.bdo-organizer.workers.dev \n  BOOKING_WORKER_URL=https://bdo-booking.bdo-organizer.workers.dev \n  TURNSTILE_SITE_KEY=1x00000000000000000000AA \n  node infra/scripts/configure-cloudflare.js   # -> CLOUDFLARE CODE DEPLOYMENT VERIFIED
+```
+
+**Cairo data migration.** Drives created before the Cairo-only rule are moved with `infra/scripts/migrate-cairo.js` (dry run first): `DATA_DRIVER=neon DATABASE_URL="<neon url>" node infra/scripts/migrate-cairo.js --dry-run`, then without `--dry-run`. On Floci use `DATA_DRIVER=dynamo AWS_ENDPOINT_URL=http://localhost:4566`. Results: `evidence/CAIRO-MIGRATION.txt`.
+
 ### 3.4 Secrets and variables
 
 Set secrets (never put these values in `wrangler.toml`):
@@ -233,7 +243,7 @@ npx wrangler secret put EMAIL_MODE    --config services/booking/wrangler.toml  #
 | `DRIVE_SERVICE_URL`, `DONOR_SERVICE_URL`, `BOOKING_SERVICE_URL` | all Workers | Server-to-server bases; use the real Worker URLs, not `localhost` |
 | `CORS_ORIGINS` | all Workers | Must match the deployed frontend origin |
 | `TURNSTILE_SECRET`, `TURNSTILE_SITE_KEY` | Donor / frontend | Bot check; site key is public and placed in `window.BDO` |
-| `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_MODE` (Brevo fallback: `BREVO_API_KEY`) | Booking | Transactional email; without a key the code logs to `EMAIL_DEV_LOG` |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_MODE` (optional fallback: `BREVO_API_KEY`) | Booking | Transactional email; without a key the code logs to `EMAIL_DEV_LOG`. With `onboarding@resend.dev` only the Resend account owner receives mail; verify a domain to reach every donor |
 | `REPORTS_BUCKET` | Drive | Only used on Floci/S3; leave unset on Workers |
 | `DONATION_INTERVAL_DAYS` | Donor | Default 56; optional override |
 | `REMINDER_DAYS_AHEAD` | config only | Defined in `shared/config.js` but **not yet used** by reminder code (which always uses tomorrow) |
@@ -321,7 +331,7 @@ Wake Neon before a demo: free compute may pause after inactivity and the first r
 
 - [x] `infra/scripts/configure-cloudflare.js` exists; `npm run deploy:cloudflare` runs it.
 - [x] Cloudflare Booking cron (`0 6 * * *`) and `scheduled()` handler are configured; Booking Lambda handles EventBridge `aws.events`.
-- [x] Floci deployment completes with `ALL CHECKS PASSED`; local and Floci smoke are 22/22 each; `npm test` is 59/59.
+- [x] Floci deployment completes with `ALL CHECKS PASSED`; local and Floci smoke are 22/22 each; `npm test` is 60/60.
 - [x] `v1.0` tag and `bdo-organizer-v1.0.zip` were created from the verified deployment commit. [ ] Real per-student commits/PRs are still not done; CODEOWNERS retain placeholders until real GitHub usernames are known. (Repository and branches exist.)
 - [ ] Demo video and Cloudflare/Neon approval screenshot are still not done. Public frontend browser screenshots **are** captured in `evidence/PUBLIC-E2E-*.png`.
 - [x] Resend live email is configured as a Worker secret with `EMAIL_MODE=live`; controlled delivery is evidenced in `evidence/RESEND-LIVE-EMAIL.txt`. [x] Turnstile is configured with Cloudflare's free published dummy PASS keys and the live browser token round trip is evidenced in `evidence/TURNSTILE-LIVE-VALIDATION.txt` (no paid/production key used).

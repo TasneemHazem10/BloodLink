@@ -1,5 +1,6 @@
 import { request } from '../api.js';
 import { esc, formatDate, statusBadge, emptyState, isCurrent } from '../ui.js';
+import { locationText } from '../areas.js';
 
 export async function renderHome(root, ctx) {
   root.innerHTML = `<section class="hero">
@@ -41,7 +42,7 @@ export async function renderHome(root, ctx) {
       sum + (drive.slots || []).reduce((total, slot) => total + (slot.available || 0), 0), 0));
     root.querySelector('#homeDrives').innerHTML = drives.length
       ? drives.map((drive) => `<article class="card">
-          <div class="card-meta">${statusBadge(drive.status)}<span>${esc(drive.city)}</span></div>
+          <div class="card-meta">${statusBadge(drive.status)}<span>${esc(locationText(drive))}</span></div>
           <h3>${esc(drive.title)}</h3>
           <p>${esc(drive.description || 'Join us for this donation drive.')}</p>
           <div class="card-meta"><span>📅 ${formatDate(drive.date)}</span><span>📍 ${esc(drive.venue)}</span></div>

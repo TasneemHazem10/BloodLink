@@ -45,7 +45,7 @@ async function registerOrLogin(email, password, extra = {}) {
   const future = new Date();
   future.setUTCDate(future.getUTCDate() + 3);
   const drive = await call('drive', 'POST', '/api/drives', {
-    title: 'Community Blood Drive', venue: 'City Health Centre', city: 'Kuwait City',
+    title: 'Community Blood Drive', venue: 'Al Azhar Park', city: 'Cairo', area: 'Downtown',
     date: future.toISOString().slice(0, 10), description: 'Demo drive created through the API.'
   }, organizer.token);
 

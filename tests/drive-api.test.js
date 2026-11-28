@@ -44,6 +44,24 @@ check('DR01', 'health and empty drive list are reachable without auth', async ()
   const health = await request(app).get('/api/health/drive');
   assert.equal(health.status, 200);
   assert.equal(health.body.service, 'drive');
+  // Lab 7 Part 2: health reports where it runs ("lambda" on Floci/AWS).
+  assert.equal(health.body.runtime, 'pc');
+
+  // The Cairo areas come from the API (the frontend has no copy of the list).
+  const areas = await request(app).get('/api/drives/areas');
+  assert.equal(areas.status, 200);
+  assert.equal(areas.body.city, 'Cairo');
+  assert.equal(areas.body.areas.length, 12);
+  assert.ok(areas.body.areas.includes('Nasr City'));
+
+  // Lab 7 T5/T6: the allowed website origin is echoed back; any other
+  // browser origin gets no Access-Control-Allow-Origin header.
+  const allowed = await request(app).options('/api/drives')
+    .set('Origin', 'http://localhost:8090').set('Access-Control-Request-Method', 'POST');
+  assert.equal(allowed.headers['access-control-allow-origin'], 'http://localhost:8090');
+  const evil = await request(app).options('/api/drives')
+    .set('Origin', 'https://evil.example').set('Access-Control-Request-Method', 'POST');
+  assert.equal(evil.headers['access-control-allow-origin'], undefined);
 
   const list = await request(app).get('/api/drives');
   assert.equal(list.status, 200);
@@ -59,13 +77,16 @@ check('DR02', 'organizer creates a drive and retrieves it by id', async () => {
   const created = await request(app).post('/api/drives').set('Authorization', `Bearer ${orgToken}`).send({
     title: 'Community Blood Drive',
     venue: 'City Hall',
-    city: 'Kuwait City',
+    city: 'Cairo',
+    area: 'Nasr City',
     date: futureDate(10),
     description: 'Weekly drive'
   });
   assert.equal(created.status, 201, JSON.stringify(created.body));
   assert.match(created.body.id, /^drv_/);
   assert.equal(created.body.status, 'scheduled');
+  assert.equal(created.body.city, 'Cairo');
+  assert.equal(created.body.area, 'Nasr City');
   assert.equal(created.body.organizerId, org.id);
   driveId = created.body.id;
 
@@ -74,9 +95,11 @@ check('DR02', 'organizer creates a drive and retrieves it by id', async () => {
   assert.equal(got.body.title, 'Community Blood Drive');
   assert.deepEqual(got.body.slots, []);
 
-  const list = await request(app).get('/api/drives').query({ city: 'kuwait' });
+  const list = await request(app).get('/api/drives').query({ area: 'nasr city' });
   assert.equal(list.body.count, 1);
   assert.equal(list.body.drives[0].id, driveId);
+  const otherArea = await request(app).get('/api/drives').query({ area: 'Maadi' });
+  assert.equal(otherArea.body.count, 0);
 });
 
 check('DR03', 'drive creation requires a token and the organizer role', async () => {
@@ -89,7 +112,7 @@ check('DR03', 'drive creation requires a token and the organizer role', async ()
   assert.equal(badToken.status, 401);
 
   const wrongRole = await request(app).post('/api/drives').set('Authorization', `Bearer ${donorToken}`).send({
-    title: 'Donor Drive', venue: 'Hall', city: 'Kuwait', date: futureDate(10)
+    title: 'Donor Drive', venue: 'Hall', city: 'Cairo', area: 'Maadi', date: futureDate(10)
   });
   assert.equal(wrongRole.status, 403);
   assert.equal(wrongRole.body.error.code, 'FORBIDDEN');
@@ -97,21 +120,33 @@ check('DR03', 'drive creation requires a token and the organizer role', async ()
 
 check('DR04', 'drive input validation returns 400', async () => {
   const missing = await request(app).post('/api/drives').set('Authorization', `Bearer ${orgToken}`).send({
-    venue: 'Hall', city: 'Kuwait', date: futureDate(10)
+    venue: 'Hall', city: 'Cairo', area: 'Maadi', date: futureDate(10)
   });
   assert.equal(missing.status, 400);
   assert.match(missing.body.error.message, /title is required|title must be 3-120/);
 
   const badDate = await request(app).post('/api/drives').set('Authorization', `Bearer ${orgToken}`).send({
-    title: 'Valid Drive', venue: 'Hall', city: 'Kuwait', date: '2026-02-30'
+    title: 'Valid Drive', venue: 'Hall', city: 'Cairo', area: 'Maadi', date: '2026-02-30'
   });
   assert.equal(badDate.status, 400);
   assert.match(badDate.body.error.message, /date must be a valid date/);
 
   const longDescription = await request(app).post('/api/drives').set('Authorization', `Bearer ${orgToken}`).send({
-    title: 'Valid Drive', venue: 'Hall', city: 'Kuwait', date: futureDate(10), description: 'x'.repeat(1001)
+    title: 'Valid Drive', venue: 'Hall', city: 'Cairo', area: 'Maadi', date: futureDate(10), description: 'x'.repeat(1001)
   });
   assert.equal(longDescription.status, 400);
+
+  // Drives can only be held in Cairo, in one of the listed areas.
+  const otherCity = await request(app).post('/api/drives').set('Authorization', `Bearer ${orgToken}`).send({
+    title: 'Valid Drive', venue: 'Hall', city: 'Kuwait City', area: 'Maadi', date: futureDate(10)
+  });
+  assert.equal(otherCity.status, 400);
+  assert.match(otherCity.body.error.message, /only be held in Cairo/);
+  const badArea = await request(app).post('/api/drives').set('Authorization', `Bearer ${orgToken}`).send({
+    title: 'Valid Drive', venue: 'Hall', city: 'Cairo', area: 'Salmiya', date: futureDate(10)
+  });
+  assert.equal(badArea.status, 400);
+  assert.match(badArea.body.error.message, /area must be one of/);
 });
 
 check('DR05', 'organizer updates a drive; other organizers and unknown ids fail', async () => {

@@ -26,13 +26,13 @@ Fields below are taken from the object literals in the controllers. `updatedAt` 
 
 | Entity | Key | Fields |
 | --- | --- | --- |
-| **Drive** | `id = drv_<uuid>` | `title`, `venue`, `city`, `date` (`YYYY-MM-DD`), `description`, `organizerId` (= user email), `organizerName`, `status` (`scheduled`/`cancelled`/`completed`), `lat`, `lon`, `locationLabel`, `createdAt`, `statusChangedAt` (after status change) |
+| **Drive** | `id = drv_<uuid>` | `title`, `venue`, `city` (always `Cairo`), `area` (one of 12 Cairo areas: Downtown, Garden City, Zamalek, Abbassia, Heliopolis, Nasr City, New Cairo, Maadi, Mokattam, Shubra, Ain Shams, Helwan), `date` (`YYYY-MM-DD`), `description`, `organizerId` (= user email), `organizerName`, `status` (`scheduled`/`cancelled`/`completed`), `lat`, `lon`, `locationLabel`, `createdAt`, `statusChangedAt` (after status change) |
 | **Slot** | `id = slt_<uuid>` | `driveId`, `startTime` (`HH:MM`), `endTime`, `capacity` (1–200), `booked` (0–capacity), `createdAt`; computed on read: `available = max(0, capacity - booked)` |
 | **Report** | `id = rpt_<uuid>` | `driveId`, `driveTitle`, `date`, `slots`, `capacity`, `booked`, `attended`, `noShow`, `cancelled`, `fillRate`, `turnoutRate`, `noShowRate`, `generatedAt`, `storage` (`database`/`s3`), `location` (`report:<id>` or `s3://…/…csv`) |
 | **User** | `id = email` (lower-cased) | `email`, `name`, `role` (`donor`/`organizer`), `passwordHash` (`pbkdf2$60000$<salt>$<hash>`), `createdAt` |
 | **Donor** | `id = userId = email` | `name`, `email`, `bloodType`, `weightKg`, `birthYear`, `phone?`, `lastDonationDate` (null initially), `deferredUntil` (null initially), `createdAt`; derived on read: `eligibility` |
 | **Donation** | `id = don_<uuid>` or **`booking.id` on check-in** | `donorId`, `driveId`, `date`, `recordedAt` |
-| **Booking** | `id = "<driveId>__<donorId>"` | `driveId`, `slotId`, `donorId`, `organizerId`, `driveTitle`, `driveDate`, `startTime`, `endTime`, `venue`, `donorName`, `donorEmail`, `bloodType`, `status` (`confirmed`/`cancelled`/`attended`/`no_show`), `createdAt`, `cancelledAt`, `cancellationReason?`, `checkedInAt?` |
+| **Booking** | `id = "<driveId>__<donorId>"` | `driveId`, `slotId`, `donorId`, `organizerId`, `driveTitle`, `driveDate`, `startTime`, `endTime`, `venue`, `area`, `city` (copied from the drive for emails), `donorName`, `donorEmail`, `bloodType`, `status` (`confirmed`/`cancelled`/`attended`/`no_show`), `createdAt`, `cancelledAt`, `cancellationReason?`, `checkedInAt?` |
 | **Reminder / email log** | `id = "<bookingId>#<type>#<newId('mail')>"` for confirmation/cancellation; `"<bookingId>#reminder#<date>"` for the deduplicated daily reminder | `bookingId`, `donorId`, `driveId`, `organizerId`, `type`, `to`, `subject`, `scheduledFor`, `status` (`pending`/`sent`/`dev-log`/`failed`), `provider`, `messageId`, `sentAt`, `error?` |
 | **Geocode cache** | `id = lowercased place with non-alphanumerics → '_'`, max 100 chars | `lat`, `lon`, `label`, `source` (`nominatim`/`test`), `fetchedAt` |
 
@@ -57,7 +57,7 @@ erDiagram
   DONOR ||--o{ DONATION : "donorId"
   BOOKING ||--o| DONATION : "donationId = booking.id on attended"
   BOOKING ||--o{ REMINDER : "bookingId"
-  GEOCODE ||--o{ DRIVE : "lat/lon cached from venue+city"
+  GEOCODE ||--o{ DRIVE : "lat/lon cached from venue (Cairo, Egypt)"
 
   DRIVE {
     string id PK
@@ -65,6 +65,7 @@ erDiagram
     string title
     string venue
     string city
+    string area
     string date
     string status
     number lat
@@ -151,7 +152,7 @@ Mermaid `||--o|` means zero-or-one; the diagram documents application-level rela
 
 | Service | Create | Read | Update | Delete | Search / list | Business use of data |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Drive (Habiba)** | `put` drive, `put` slot, `put` report | `get` drive/slot, `all` drives for list | `update` drive/status/slot, `reserveSeat(+1/-1)` | `remove` drive/slots/reports | `all('bdo_drives')` + in-memory `filterDrives` (city substring, status, date range), Nominatim `?near=` + haversine `filterNear`, `search('bdo_slots','driveId')`, `search('bdo_reports','driveId')`, `get('bdo_geocodes')` cache | Owner checks, status transitions, overlap checks, turnout report from Booking stats, CSV snapshot to S3 |
+| **Drive (Habiba)** | `put` drive, `put` slot, `put` report | `get` drive/slot, `all` drives for list | `update` drive/status/slot, `reserveSeat(+1/-1)` | `remove` drive/slots/reports | `all('bdo_drives')` + in-memory `filterDrives` (city substring, Cairo `area`, status, date range), Nominatim `?near=` + haversine `filterNear`, `search('bdo_slots','driveId')`, `search('bdo_reports','driveId')`, `get('bdo_geocodes')` cache | Owner checks, status transitions, overlap checks, turnout report from Booking stats, CSV snapshot to S3 |
 | **Donor (Tasneem)** | `insert` user/donor, `insert` donation | `get` user/donor/donation | `update` donor profile, `update` `lastDonationDate` | `remove` donation/donor/user on account deletion | `search('bdo_donations','donorId')` sorted by date | PBKDF2 hash, JWT issue, eligibility calculation (age, weight, 56-day interval, deferral), rate limit, Turnstile |
 | **Booking (Hala)** | `insert` booking, `put`/`update` reminder rows | `get` booking/reminder | `cas` booking status for cancel/check-in, `update` reminder status | none (bookings are cancelled; reminders are retained as an audit log) | `search('bdo_bookings','donorId')`, `search('bdo_bookings','driveId')`, `all('bdo_bookings')` for stats/reminders, `all('bdo_reminders')` for organizer log | Eligibility + seat checks before insert, compensating seat release, donation recording on attended check-in, idempotent reminder ids, email status log |
 

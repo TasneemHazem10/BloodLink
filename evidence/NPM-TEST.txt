@@ -1,56 +1,56 @@
-﻿
-> bdo-organizer@1.0.0 test
-> node --test --test-concurrency=1 tests
 
-2026-11-27T13:08:48.423Z POST /api/bookings
+> bdo-organizer@1.0.0 test
+> node --test --test-concurrency=1 "tests/**/*.test.js"
+
+2026-11-28T16:33:58.067Z POST /api/bookings
 EMAIL_DEV_LOG {"to":"donor1@example.org","subject":"Booking confirmed: API Drive"}
-2026-11-27T13:08:48.458Z POST /api/bookings
-Γ£ö BK01 donor creates a booking and duplicate booking is rejected (65.6011ms)
-2026-11-27T13:08:48.464Z POST /api/bookings
-2026-11-27T13:08:48.471Z POST /api/bookings
-2026-11-27T13:08:48.476Z POST /api/bookings
-2026-11-27T13:08:48.478Z POST /api/bookings
-Γ£ö BK02 booking creation requires donor role, token and valid ids (17.7307ms)
-2026-11-27T13:08:48.481Z POST /api/bookings
-2026-11-27T13:08:48.486Z POST /api/bookings
-2026-11-27T13:08:48.490Z POST /api/bookings
-Γ£ö BK03 ineligible donors and full slots produce 409 conflicts (13.2722ms)
-2026-11-27T13:08:48.495Z GET /api/bookings/mine
-2026-11-27T13:08:48.497Z GET /api/bookings/mine
-2026-11-27T13:08:48.500Z GET /api/bookings/mine
-Γ£ö BK04 my bookings are scoped to the token owner (9.0689ms)
-2026-11-27T13:08:48.504Z GET /api/bookings
-2026-11-27T13:08:48.507Z GET /api/bookings
-2026-11-27T13:08:48.509Z GET /api/bookings
-2026-11-27T13:08:48.511Z GET /api/bookings
-Γ£ö BK05 drive booking list is organizer-only and scoped to the owner (9.5407ms)
-2026-11-27T13:08:48.513Z POST /api/bookings/drv_api_test__donor1%40example.org/cancel
-2026-11-27T13:08:48.517Z POST /api/bookings/drv_api_test__donor1%40example.org/cancel
+2026-11-28T16:33:58.103Z POST /api/bookings
+✔ BK01 donor creates a booking and duplicate booking is rejected (69.2587ms)
+2026-11-28T16:33:58.111Z POST /api/bookings
+2026-11-28T16:33:58.115Z POST /api/bookings
+2026-11-28T16:33:58.119Z POST /api/bookings
+2026-11-28T16:33:58.127Z POST /api/bookings
+✔ BK02 booking creation requires donor role, token and valid ids (21.4305ms)
+2026-11-28T16:33:58.133Z POST /api/bookings
+2026-11-28T16:33:58.136Z POST /api/bookings
+2026-11-28T16:33:58.141Z POST /api/bookings
+✔ BK03 ineligible donors and full slots produce 409 conflicts (14.0392ms)
+2026-11-28T16:33:58.146Z GET /api/bookings/mine
+2026-11-28T16:33:58.150Z GET /api/bookings/mine
+2026-11-28T16:33:58.154Z GET /api/bookings/mine
+✔ BK04 my bookings are scoped to the token owner (11.6802ms)
+2026-11-28T16:33:58.158Z GET /api/bookings
+2026-11-28T16:33:58.163Z GET /api/bookings
+2026-11-28T16:33:58.168Z GET /api/bookings
+2026-11-28T16:33:58.171Z GET /api/bookings
+✔ BK05 drive booking list is organizer-only and scoped to the owner (18.0672ms)
+2026-11-28T16:33:58.176Z POST /api/bookings/drv_api_test__donor1%40example.org/cancel
+2026-11-28T16:33:58.180Z POST /api/bookings/drv_api_test__donor1%40example.org/cancel
 EMAIL_DEV_LOG {"to":"donor1@example.org","subject":"Booking cancelled: API Drive"}
-2026-11-27T13:08:48.521Z POST /api/bookings/drv_api_test__donor1%40example.org/cancel
-2026-11-27T13:08:48.525Z POST /api/bookings/bkg_missing/cancel
-Γ£ö BK06 cancel checks ownership and status before releasing a seat (15.109ms)
-2026-11-27T13:08:48.529Z PATCH /api/bookings/bkg_api_attended/check-in
-2026-11-27T13:08:48.532Z PATCH /api/bookings/bkg_api_attended/check-in
-2026-11-27T13:08:48.534Z PATCH /api/bookings/bkg_api_attended/check-in
-2026-11-27T13:08:48.537Z PATCH /api/bookings/bkg_api_attended/check-in
-2026-11-27T13:08:48.539Z PATCH /api/bookings/bkg_api_attended/check-in
-2026-11-27T13:08:48.541Z PATCH /api/bookings/bkg_api_noshow/check-in
-2026-11-27T13:08:48.543Z PATCH /api/bookings/drv_api_test__donor1%40example.org/check-in
-Γ£ö BK07 check-in validates outcome, ownership and records donations (16.7473ms)
-2026-11-27T13:08:48.545Z POST /api/reminders/send
+2026-11-28T16:33:58.186Z POST /api/bookings/drv_api_test__donor1%40example.org/cancel
+2026-11-28T16:33:58.189Z POST /api/bookings/bkg_missing/cancel
+✔ BK06 cancel checks ownership and status before releasing a seat (17.4955ms)
+2026-11-28T16:33:58.194Z PATCH /api/bookings/bkg_api_attended/check-in
+2026-11-28T16:33:58.197Z PATCH /api/bookings/bkg_api_attended/check-in
+2026-11-28T16:33:58.201Z PATCH /api/bookings/bkg_api_attended/check-in
+2026-11-28T16:33:58.205Z PATCH /api/bookings/bkg_api_attended/check-in
+2026-11-28T16:33:58.210Z PATCH /api/bookings/bkg_api_attended/check-in
+2026-11-28T16:33:58.215Z PATCH /api/bookings/bkg_api_noshow/check-in
+2026-11-28T16:33:58.218Z PATCH /api/bookings/drv_api_test__donor1%40example.org/check-in
+✔ BK07 check-in validates outcome, ownership and records donations (29.1441ms)
+2026-11-28T16:33:58.224Z POST /api/reminders/send
 EMAIL_DEV_LOG {"to":"donor1@example.org","subject":"Reminder: donation tomorrow - API Drive"}
-2026-11-27T13:08:48.550Z POST /api/reminders/send
-2026-11-27T13:08:48.555Z POST /api/reminders/send
-2026-11-27T13:08:48.557Z POST /api/reminders/send
-2026-11-27T13:08:48.559Z GET /api/reminders
-2026-11-27T13:08:48.566Z GET /api/reminders
-Γ£ö BK08 reminders send once per booking/date and are organizer-only (23.4284ms)
-2026-11-27T13:08:48.569Z GET /internal/drives/drv_api_test/stats
-2026-11-27T13:08:48.572Z GET /internal/drives/drv_api_test/stats
-2026-11-27T13:08:48.574Z GET /internal/donors/donor1@example.org/active-bookings
-2026-11-27T13:08:48.576Z POST /internal/reminders/daily
-2026-11-27T13:08:48.578Z POST /internal/drives/drv_api_test/cancellations
+2026-11-28T16:33:58.228Z POST /api/reminders/send
+2026-11-28T16:33:58.232Z POST /api/reminders/send
+2026-11-28T16:33:58.237Z POST /api/reminders/send
+2026-11-28T16:33:58.239Z GET /api/reminders
+2026-11-28T16:33:58.250Z GET /api/reminders
+✔ BK08 reminders send once per booking/date and are organizer-only (31.1602ms)
+2026-11-28T16:33:58.253Z GET /internal/drives/drv_api_test/stats
+2026-11-28T16:33:58.255Z GET /internal/drives/drv_api_test/stats
+2026-11-28T16:33:58.258Z GET /internal/donors/donor1@example.org/active-bookings
+2026-11-28T16:33:58.261Z POST /internal/reminders/daily
+2026-11-28T16:33:58.263Z POST /internal/drives/drv_api_test/cancellations
 EMAIL_DEV_LOG {"to":"donor1@example.org","subject":"Booking cancelled: API Drive"}
 
 [SUMMARY booking-api.test] 9 tests
@@ -63,52 +63,52 @@ EMAIL_DEV_LOG {"to":"donor1@example.org","subject":"Booking cancelled: API Drive
   BK07 PASS check-in validates outcome, ownership and records donations
   BK08 PASS reminders send once per booking/date and are organizer-only
   BK09 PASS internal stats, cancellations and daily reminders require the key
-Γ£ö BK09 internal stats, cancellations and daily reminders require the key (11.9953ms)
-2026-11-27T13:08:48.892Z POST /api/auth/register
-Γ£ö DN01 donor registration creates account and profile (52.5325ms)
-2026-11-27T13:08:48.926Z POST /api/auth/register
-2026-11-27T13:08:48.929Z POST /api/auth/register
-2026-11-27T13:08:48.932Z POST /api/auth/register
-2026-11-27T13:08:48.935Z POST /api/auth/register
-2026-11-27T13:08:48.938Z POST /api/auth/register
-Γ£ö DN02 registration rejects duplicates and invalid fields (15.2526ms)
-2026-11-27T13:08:48.941Z POST /api/auth/register
-2026-11-27T13:08:48.944Z POST /api/auth/register
-Γ£ö DN03 organizer registration requires the invite code (18.4269ms)
-2026-11-27T13:08:48.960Z POST /api/auth/login
-2026-11-27T13:08:48.973Z POST /api/auth/login
-2026-11-27T13:08:48.985Z POST /api/auth/login
-2026-11-27T13:08:48.987Z GET /api/auth/me
-2026-11-27T13:08:48.990Z GET /api/auth/me
-Γ£ö DN04 login and me require valid credentials (34.3553ms)
-2026-11-27T13:08:48.993Z GET /api/donors/me
-2026-11-27T13:08:48.996Z PUT /api/donors/me
-2026-11-27T13:08:48.998Z PUT /api/donors/me
-2026-11-27T13:08:49.000Z PUT /api/donors/me
-2026-11-27T13:08:49.004Z GET /api/donors/me
-2026-11-27T13:08:49.007Z GET /api/donors/me
-Γ£ö DN05 profile read and update enforce role, auth and validation (15.9466ms)
-2026-11-27T13:08:49.010Z GET /api/donors/me/eligibility
-2026-11-27T13:08:49.012Z GET /api/donors/me/eligibility
-2026-11-27T13:08:49.015Z GET /api/donors/me/eligibility
-2026-11-27T13:08:49.018Z GET /api/donors/me/eligibility
-Γ£ö DN06 eligibility endpoint reports 56-day and deferral rules (12.1354ms)
-2026-11-27T13:08:49.022Z POST /internal/donations
-2026-11-27T13:08:49.024Z POST /internal/donations
-2026-11-27T13:08:49.027Z POST /internal/donations
-2026-11-27T13:08:49.030Z POST /internal/donations
-2026-11-27T13:08:49.034Z POST /internal/donations
-2026-11-27T13:08:49.038Z GET /api/donors/me/donations
-Γ£ö DN07 internal donation recording is idempotent and protected (20.2527ms)
-2026-11-27T13:08:49.042Z GET /internal/donors/donor1@example.org
-2026-11-27T13:08:49.044Z GET /internal/donors/donor1@example.org
-2026-11-27T13:08:49.046Z GET /internal/donors/nobody@example.org
-2026-11-27T13:08:49.051Z GET /internal/donors/donor1@example.org/eligibility
-2026-11-27T13:08:49.054Z GET /internal/donors/nobody@example.org/eligibility
-Γ£ö DN08 internal donor lookups protect the internal key (14.7338ms)
-2026-11-27T13:08:49.057Z DELETE /api/donors/me
-2026-11-27T13:08:49.073Z DELETE /api/donors/me
-2026-11-27T13:08:49.078Z POST /api/auth/login
+✔ BK09 internal stats, cancellations and daily reminders require the key (14.1774ms)
+2026-11-28T16:33:58.625Z POST /api/auth/register
+✔ DN01 donor registration creates account and profile (49.1152ms)
+2026-11-28T16:33:58.657Z POST /api/auth/register
+2026-11-28T16:33:58.662Z POST /api/auth/register
+2026-11-28T16:33:58.665Z POST /api/auth/register
+2026-11-28T16:33:58.669Z POST /api/auth/register
+2026-11-28T16:33:58.672Z POST /api/auth/register
+✔ DN02 registration rejects duplicates and invalid fields (19.7218ms)
+2026-11-28T16:33:58.676Z POST /api/auth/register
+2026-11-28T16:33:58.679Z POST /api/auth/register
+✔ DN03 organizer registration requires the invite code (16.4931ms)
+2026-11-28T16:33:58.693Z POST /api/auth/login
+2026-11-28T16:33:58.707Z POST /api/auth/login
+2026-11-28T16:33:58.719Z POST /api/auth/login
+2026-11-28T16:33:58.722Z GET /api/auth/me
+2026-11-28T16:33:58.726Z GET /api/auth/me
+✔ DN04 login and me require valid credentials (38.2004ms)
+2026-11-28T16:33:58.730Z GET /api/donors/me
+2026-11-28T16:33:58.734Z PUT /api/donors/me
+2026-11-28T16:33:58.737Z PUT /api/donors/me
+2026-11-28T16:33:58.741Z PUT /api/donors/me
+2026-11-28T16:33:58.744Z GET /api/donors/me
+2026-11-28T16:33:58.746Z GET /api/donors/me
+✔ DN05 profile read and update enforce role, auth and validation (18.9604ms)
+2026-11-28T16:33:58.749Z GET /api/donors/me/eligibility
+2026-11-28T16:33:58.753Z GET /api/donors/me/eligibility
+2026-11-28T16:33:58.756Z GET /api/donors/me/eligibility
+2026-11-28T16:33:58.759Z GET /api/donors/me/eligibility
+✔ DN06 eligibility endpoint reports 56-day and deferral rules (13.8411ms)
+2026-11-28T16:33:58.763Z POST /internal/donations
+2026-11-28T16:33:58.766Z POST /internal/donations
+2026-11-28T16:33:58.769Z POST /internal/donations
+2026-11-28T16:33:58.771Z POST /internal/donations
+2026-11-28T16:33:58.774Z POST /internal/donations
+2026-11-28T16:33:58.777Z GET /api/donors/me/donations
+✔ DN07 internal donation recording is idempotent and protected (17.1276ms)
+2026-11-28T16:33:58.780Z GET /internal/donors/donor1@example.org
+2026-11-28T16:33:58.783Z GET /internal/donors/donor1@example.org
+2026-11-28T16:33:58.785Z GET /internal/donors/nobody@example.org
+2026-11-28T16:33:58.787Z GET /internal/donors/donor1@example.org/eligibility
+2026-11-28T16:33:58.790Z GET /internal/donors/nobody@example.org/eligibility
+✔ DN08 internal donor lookups protect the internal key (13.2628ms)
+2026-11-28T16:33:58.794Z DELETE /api/donors/me
+2026-11-28T16:33:58.812Z DELETE /api/donors/me
+2026-11-28T16:33:58.817Z POST /api/auth/login
 
 [SUMMARY donor-api.test] 9 tests
   DN01 PASS donor registration creates account and profile
@@ -120,66 +120,71 @@ EMAIL_DEV_LOG {"to":"donor1@example.org","subject":"Booking cancelled: API Drive
   DN07 PASS internal donation recording is idempotent and protected
   DN08 PASS internal donor lookups protect the internal key
   DN09 PASS account deletion is blocked by active bookings and then succeeds
-Γ£ö DN09 account deletion is blocked by active bookings and then succeeds (24.5359ms)
-2026-11-27T13:08:49.434Z GET /api/health/drive
-2026-11-27T13:08:49.454Z GET /api/drives
-Γ£ö DR01 health and empty drive list are reachable without auth (40.2219ms)
-2026-11-27T13:08:49.465Z POST /api/drives
-2026-11-27T13:08:49.475Z GET /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa
-2026-11-27T13:08:49.478Z GET /api/drives
-Γ£ö DR02 organizer creates a drive and retrieves it by id (20.2034ms)
-2026-11-27T13:08:49.480Z POST /api/drives
-2026-11-27T13:08:49.484Z POST /api/drives
-2026-11-27T13:08:49.487Z POST /api/drives
-Γ£ö DR03 drive creation requires a token and the organizer role (9.4442ms)
-2026-11-27T13:08:49.491Z POST /api/drives
-2026-11-27T13:08:49.495Z POST /api/drives
-2026-11-27T13:08:49.498Z POST /api/drives
-Γ£ö DR04 drive input validation returns 400 (10.6361ms)
-2026-11-27T13:08:49.502Z PUT /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa
-2026-11-27T13:08:49.505Z PUT /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa
-2026-11-27T13:08:49.508Z PUT /api/drives/drv_missing
-2026-11-27T13:08:49.510Z PUT /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa
-Γ£ö DR05 organizer updates a drive; other organizers and unknown ids fail (11.9422ms)
-2026-11-27T13:08:49.513Z POST /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots
-2026-11-27T13:08:49.516Z POST /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots
-2026-11-27T13:08:49.519Z POST /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots
-2026-11-27T13:08:49.524Z POST /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots
-2026-11-27T13:08:49.526Z GET /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa
-Γ£ö DR06 slots are created, validated and checked for overlaps (16.3628ms)
-2026-11-27T13:08:49.529Z PUT /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots/slt_799bbf1f-d19d-42a9-99cb-9c864c283c04
-2026-11-27T13:08:49.531Z PUT /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots/slt_799bbf1f-d19d-42a9-99cb-9c864c283c04
-2026-11-27T13:08:49.534Z DELETE /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots/slt_799bbf1f-d19d-42a9-99cb-9c864c283c04
-2026-11-27T13:08:49.536Z PUT /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots/slt_799bbf1f-d19d-42a9-99cb-9c864c283c04
-2026-11-27T13:08:49.539Z DELETE /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots/slt_missing
-Γ£ö DR07 slot update and delete reject overbooking states (13.0675ms)
-2026-11-27T13:08:49.543Z POST /internal/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots/slt_799bbf1f-d19d-42a9-99cb-9c864c283c04/reservation
-2026-11-27T13:08:49.545Z POST /internal/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots/slt_799bbf1f-d19d-42a9-99cb-9c864c283c04/reservation
-2026-11-27T13:08:49.548Z GET /internal/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa
-2026-11-27T13:08:49.549Z POST /internal/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots/slt_799bbf1f-d19d-42a9-99cb-9c864c283c04/reservation
-2026-11-27T13:08:49.553Z POST /internal/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots/slt_799bbf1f-d19d-42a9-99cb-9c864c283c04/reservation
-2026-11-27T13:08:49.556Z DELETE /internal/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots/slt_799bbf1f-d19d-42a9-99cb-9c864c283c04/reservation
-2026-11-27T13:08:49.558Z POST /internal/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots/slt_missing/reservation
-Γ£ö DR08 internal reservation endpoints enforce the internal key and seat limits (19.3856ms)
-2026-11-27T13:08:49.562Z GET /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/report
-2026-11-27T13:08:49.580Z GET /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/reports
-2026-11-27T13:08:49.582Z GET /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/report
-2026-11-27T13:08:49.585Z GET /api/drives/drv_missing/report
-Γ£ö DR09 report and report list are organizer-only and use booking stats (27.0203ms)
-2026-11-27T13:08:49.589Z PATCH /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/status
-2026-11-27T13:08:49.591Z PATCH /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/status
-2026-11-27T13:08:49.593Z PATCH /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/status
-2026-11-27T13:08:49.596Z PATCH /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/status
-2026-11-27T13:08:49.599Z PATCH /api/drives/drv_missing/status
-Γ£ö DR10 status changes validate input and cancel through booking service (14.031ms)
-2026-11-27T13:08:49.604Z POST /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa/slots
-2026-11-27T13:08:49.606Z GET /api/drives/drv_does_not_exist
-2026-11-27T13:08:49.609Z DELETE /api/drives/drv_does_not_exist
-Γ£ö DR11 editing a cancelled drive is rejected and unknown ids return 404 (8.6052ms)
-2026-11-27T13:08:49.611Z DELETE /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa
-2026-11-27T13:08:49.613Z DELETE /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa
-2026-11-27T13:08:49.616Z DELETE /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa
-2026-11-27T13:08:49.618Z GET /api/drives/drv_a722e787-baa9-4d91-a1e6-4cc4258cadaa
+✔ DN09 account deletion is blocked by active bookings and then succeeds (27.188ms)
+2026-11-28T16:33:59.160Z GET /api/health/drive
+2026-11-28T16:33:59.174Z OPTIONS /api/drives
+2026-11-28T16:33:59.177Z OPTIONS /api/drives
+2026-11-28T16:33:59.179Z GET /api/drives
+✔ DR01 health and empty drive list are reachable without auth (42.2992ms)
+2026-11-28T16:33:59.188Z POST /api/drives
+2026-11-28T16:33:59.201Z GET /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149
+2026-11-28T16:33:59.205Z GET /api/drives
+2026-11-28T16:33:59.208Z GET /api/drives
+✔ DR02 organizer creates a drive and retrieves it by id (26.91ms)
+2026-11-28T16:33:59.211Z POST /api/drives
+2026-11-28T16:33:59.216Z POST /api/drives
+2026-11-28T16:33:59.219Z POST /api/drives
+✔ DR03 drive creation requires a token and the organizer role (11.6737ms)
+2026-11-28T16:33:59.222Z POST /api/drives
+2026-11-28T16:33:59.226Z POST /api/drives
+2026-11-28T16:33:59.229Z POST /api/drives
+2026-11-28T16:33:59.232Z POST /api/drives
+2026-11-28T16:33:59.235Z POST /api/drives
+✔ DR04 drive input validation returns 400 (15.9057ms)
+2026-11-28T16:33:59.238Z PUT /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149
+2026-11-28T16:33:59.242Z PUT /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149
+2026-11-28T16:33:59.245Z PUT /api/drives/drv_missing
+2026-11-28T16:33:59.248Z PUT /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149
+✔ DR05 organizer updates a drive; other organizers and unknown ids fail (12.6475ms)
+2026-11-28T16:33:59.251Z POST /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots
+2026-11-28T16:33:59.254Z POST /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots
+2026-11-28T16:33:59.257Z POST /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots
+2026-11-28T16:33:59.260Z POST /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots
+2026-11-28T16:33:59.263Z GET /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149
+✔ DR06 slots are created, validated and checked for overlaps (15.2485ms)
+2026-11-28T16:33:59.267Z PUT /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots/slt_88c241d5-390d-4064-88ee-4b60c58f7a7f
+2026-11-28T16:33:59.270Z PUT /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots/slt_88c241d5-390d-4064-88ee-4b60c58f7a7f
+2026-11-28T16:33:59.273Z DELETE /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots/slt_88c241d5-390d-4064-88ee-4b60c58f7a7f
+2026-11-28T16:33:59.276Z PUT /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots/slt_88c241d5-390d-4064-88ee-4b60c58f7a7f
+2026-11-28T16:33:59.279Z DELETE /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots/slt_missing
+✔ DR07 slot update and delete reject overbooking states (15.1153ms)
+2026-11-28T16:33:59.282Z POST /internal/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots/slt_88c241d5-390d-4064-88ee-4b60c58f7a7f/reservation
+2026-11-28T16:33:59.285Z POST /internal/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots/slt_88c241d5-390d-4064-88ee-4b60c58f7a7f/reservation
+2026-11-28T16:33:59.287Z GET /internal/drives/drv_644f8206-1a83-4238-a78f-66143cf35149
+2026-11-28T16:33:59.289Z POST /internal/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots/slt_88c241d5-390d-4064-88ee-4b60c58f7a7f/reservation
+2026-11-28T16:33:59.293Z POST /internal/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots/slt_88c241d5-390d-4064-88ee-4b60c58f7a7f/reservation
+2026-11-28T16:33:59.295Z DELETE /internal/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots/slt_88c241d5-390d-4064-88ee-4b60c58f7a7f/reservation
+2026-11-28T16:33:59.299Z POST /internal/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots/slt_missing/reservation
+✔ DR08 internal reservation endpoints enforce the internal key and seat limits (20.4487ms)
+2026-11-28T16:33:59.302Z GET /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/report
+2026-11-28T16:33:59.319Z GET /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/reports
+2026-11-28T16:33:59.321Z GET /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/report
+2026-11-28T16:33:59.325Z GET /api/drives/drv_missing/report
+✔ DR09 report and report list are organizer-only and use booking stats (25.7959ms)
+2026-11-28T16:33:59.328Z PATCH /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/status
+2026-11-28T16:33:59.331Z PATCH /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/status
+2026-11-28T16:33:59.335Z PATCH /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/status
+2026-11-28T16:33:59.338Z PATCH /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/status
+2026-11-28T16:33:59.341Z PATCH /api/drives/drv_missing/status
+✔ DR10 status changes validate input and cancel through booking service (16.0829ms)
+2026-11-28T16:33:59.344Z POST /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149/slots
+2026-11-28T16:33:59.347Z GET /api/drives/drv_does_not_exist
+2026-11-28T16:33:59.350Z DELETE /api/drives/drv_does_not_exist
+✔ DR11 editing a cancelled drive is rejected and unknown ids return 404 (9.1328ms)
+2026-11-28T16:33:59.353Z DELETE /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149
+2026-11-28T16:33:59.357Z DELETE /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149
+2026-11-28T16:33:59.360Z DELETE /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149
+2026-11-28T16:33:59.363Z GET /api/drives/drv_644f8206-1a83-4238-a78f-66143cf35149
 
 [SUMMARY drive-api.test] 13 tests
   DR01 PASS health and empty drive list are reachable without auth
@@ -195,120 +200,120 @@ EMAIL_DEV_LOG {"to":"donor1@example.org","subject":"Booking cancelled: API Drive
   DR11 PASS editing a cancelled drive is rejected and unknown ids return 404
   DR12 PASS deleting a drive is blocked by active bookings then succeeds
   DR13 PASS cross-service calls include the internal key
-Γ£ö DR12 deleting a drive is blocked by active bookings then succeeds (9.2869ms)
-Γ£ö DR13 cross-service calls include the internal key (0.1458ms)
-2026-11-27T13:08:49.949Z GET /api/health/drive
-2026-11-27T13:08:49.959Z GET /api/health/donor
-2026-11-27T13:08:49.963Z GET /api/health/booking
-2026-11-27T13:08:49.966Z POST /api/auth/register
-2026-11-27T13:08:49.988Z POST /api/auth/register
-2026-11-27T13:08:50.001Z POST /api/auth/register
-2026-11-27T13:08:50.014Z POST /api/auth/register
-2026-11-27T13:08:50.027Z POST /api/auth/register
-2026-11-27T13:08:50.042Z POST /api/auth/register
-2026-11-27T13:08:50.055Z POST /api/drives
-2026-11-27T13:08:50.058Z POST /api/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e/slots
-2026-11-27T13:08:50.062Z GET /api/drives
-2026-11-27T13:08:50.063Z POST /api/bookings
-2026-11-27T13:08:50.087Z GET /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e
-2026-11-27T13:08:50.097Z GET /internal/donors/donor1@integration.test/eligibility
-2026-11-27T13:08:50.102Z POST /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e/slots/slt_8836954c-ed6c-4980-902c-89d1d8b5efc7/reservation
+✔ DR12 deleting a drive is blocked by active bookings then succeeds (13.1382ms)
+✔ DR13 cross-service calls include the internal key (0.224ms)
+2026-11-28T16:33:59.717Z GET /api/health/drive
+2026-11-28T16:33:59.727Z GET /api/health/donor
+2026-11-28T16:33:59.729Z GET /api/health/booking
+2026-11-28T16:33:59.733Z POST /api/auth/register
+2026-11-28T16:33:59.754Z POST /api/auth/register
+2026-11-28T16:33:59.766Z POST /api/auth/register
+2026-11-28T16:33:59.777Z POST /api/auth/register
+2026-11-28T16:33:59.788Z POST /api/auth/register
+2026-11-28T16:33:59.801Z POST /api/auth/register
+2026-11-28T16:33:59.813Z POST /api/drives
+2026-11-28T16:33:59.817Z POST /api/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b/slots
+2026-11-28T16:33:59.820Z GET /api/drives
+2026-11-28T16:33:59.822Z POST /api/bookings
+2026-11-28T16:33:59.843Z GET /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b
+2026-11-28T16:33:59.851Z GET /internal/donors/donor1@integration.test/eligibility
+2026-11-28T16:33:59.855Z POST /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b/slots/slt_974b76df-9e26-4f91-a445-ecc0787ede76/reservation
 EMAIL_DEV_LOG {"to":"donor1@integration.test","subject":"Booking confirmed: Integration Drive"}
-2026-11-27T13:08:50.106Z POST /api/bookings
-2026-11-27T13:08:50.107Z GET /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e
-2026-11-27T13:08:50.108Z GET /internal/donors/donor1@integration.test/eligibility
-2026-11-27T13:08:50.113Z POST /api/bookings
-2026-11-27T13:08:50.114Z GET /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e
-2026-11-27T13:08:50.115Z GET /internal/donors/donor2@integration.test/eligibility
-2026-11-27T13:08:50.119Z POST /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e/slots/slt_8836954c-ed6c-4980-902c-89d1d8b5efc7/reservation
+2026-11-28T16:33:59.860Z POST /api/bookings
+2026-11-28T16:33:59.862Z GET /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b
+2026-11-28T16:33:59.864Z GET /internal/donors/donor1@integration.test/eligibility
+2026-11-28T16:33:59.868Z POST /api/bookings
+2026-11-28T16:33:59.869Z GET /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b
+2026-11-28T16:33:59.870Z GET /internal/donors/donor2@integration.test/eligibility
+2026-11-28T16:33:59.872Z POST /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b/slots/slt_974b76df-9e26-4f91-a445-ecc0787ede76/reservation
 EMAIL_DEV_LOG {"to":"donor2@integration.test","subject":"Booking confirmed: Integration Drive"}
-2026-11-27T13:08:50.123Z POST /api/bookings
-2026-11-27T13:08:50.123Z GET /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e
-2026-11-27T13:08:50.125Z GET /internal/donors/donor3@integration.test/eligibility
-2026-11-27T13:08:50.126Z POST /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e/slots/slt_8836954c-ed6c-4980-902c-89d1d8b5efc7/reservation
+2026-11-28T16:33:59.876Z POST /api/bookings
+2026-11-28T16:33:59.877Z GET /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b
+2026-11-28T16:33:59.879Z GET /internal/donors/donor3@integration.test/eligibility
+2026-11-28T16:33:59.880Z POST /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b/slots/slt_974b76df-9e26-4f91-a445-ecc0787ede76/reservation
 EMAIL_DEV_LOG {"to":"donor3@integration.test","subject":"Booking confirmed: Integration Drive"}
-2026-11-27T13:08:50.129Z POST /api/bookings
-2026-11-27T13:08:50.129Z GET /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e
-2026-11-27T13:08:50.130Z GET /internal/donors/young@integration.test/eligibility
-2026-11-27T13:08:50.133Z POST /api/bookings
-2026-11-27T13:08:50.133Z GET /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e
-2026-11-27T13:08:50.134Z GET /internal/donors/donor4@integration.test/eligibility
-2026-11-27T13:08:50.136Z POST /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e/slots/slt_8836954c-ed6c-4980-902c-89d1d8b5efc7/reservation
-2026-11-27T13:08:50.139Z GET /api/bookings
-2026-11-27T13:08:50.139Z GET /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e
-2026-11-27T13:08:50.148Z GET /api/bookings/mine
-2026-11-27T13:08:50.151Z POST /api/reminders/send
+2026-11-28T16:33:59.884Z POST /api/bookings
+2026-11-28T16:33:59.885Z GET /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b
+2026-11-28T16:33:59.886Z GET /internal/donors/young@integration.test/eligibility
+2026-11-28T16:33:59.889Z POST /api/bookings
+2026-11-28T16:33:59.890Z GET /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b
+2026-11-28T16:33:59.892Z GET /internal/donors/donor4@integration.test/eligibility
+2026-11-28T16:33:59.894Z POST /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b/slots/slt_974b76df-9e26-4f91-a445-ecc0787ede76/reservation
+2026-11-28T16:33:59.896Z GET /api/bookings
+2026-11-28T16:33:59.897Z GET /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b
+2026-11-28T16:33:59.907Z GET /api/bookings/mine
+2026-11-28T16:33:59.909Z POST /api/reminders/send
 EMAIL_DEV_LOG {"to":"donor1@integration.test","subject":"Reminder: donation tomorrow - Integration Drive"}
 EMAIL_DEV_LOG {"to":"donor2@integration.test","subject":"Reminder: donation tomorrow - Integration Drive"}
 EMAIL_DEV_LOG {"to":"donor3@integration.test","subject":"Reminder: donation tomorrow - Integration Drive"}
-2026-11-27T13:08:50.154Z POST /api/reminders/send
-2026-11-27T13:08:50.156Z GET /api/reminders
-2026-11-27T13:08:50.157Z GET /api/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e/report
-2026-11-27T13:08:50.158Z GET /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e/stats
-2026-11-27T13:08:50.161Z GET /api/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e/report
-2026-11-27T13:08:50.162Z PATCH /api/bookings/drv_8bc13d45-e494-467a-89d1-133e3c18428e__donor1%40integration.test/check-in
-2026-11-27T13:08:50.163Z POST /internal/donations
-2026-11-27T13:08:50.165Z PATCH /api/bookings/drv_8bc13d45-e494-467a-89d1-133e3c18428e__donor2%40integration.test/check-in
-2026-11-27T13:08:50.167Z GET /api/donors/me/donations
-2026-11-27T13:08:50.168Z GET /api/donors/me/donations
-2026-11-27T13:08:50.170Z GET /api/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e/report
-2026-11-27T13:08:50.170Z GET /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e/stats
-2026-11-27T13:08:50.172Z DELETE /api/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e
-2026-11-27T13:08:50.173Z GET /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e/stats
-2026-11-27T13:08:50.175Z DELETE /api/donors/me
-2026-11-27T13:08:50.176Z GET /internal/donors/donor3@integration.test/active-bookings
-2026-11-27T13:08:50.177Z POST /api/bookings/drv_8bc13d45-e494-467a-89d1-133e3c18428e__donor3%40integration.test/cancel
-2026-11-27T13:08:50.178Z DELETE /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e/slots/slt_8836954c-ed6c-4980-902c-89d1d8b5efc7/reservation
+2026-11-28T16:33:59.912Z POST /api/reminders/send
+2026-11-28T16:33:59.914Z GET /api/reminders
+2026-11-28T16:33:59.916Z GET /api/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b/report
+2026-11-28T16:33:59.918Z GET /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b/stats
+2026-11-28T16:33:59.920Z GET /api/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b/report
+2026-11-28T16:33:59.923Z PATCH /api/bookings/drv_42028fb2-491a-42d4-a500-7ac3edf0809b__donor1%40integration.test/check-in
+2026-11-28T16:33:59.925Z POST /internal/donations
+2026-11-28T16:33:59.928Z PATCH /api/bookings/drv_42028fb2-491a-42d4-a500-7ac3edf0809b__donor2%40integration.test/check-in
+2026-11-28T16:33:59.930Z GET /api/donors/me/donations
+2026-11-28T16:33:59.933Z GET /api/donors/me/donations
+2026-11-28T16:33:59.935Z GET /api/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b/report
+2026-11-28T16:33:59.935Z GET /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b/stats
+2026-11-28T16:33:59.937Z DELETE /api/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b
+2026-11-28T16:33:59.938Z GET /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b/stats
+2026-11-28T16:33:59.941Z DELETE /api/donors/me
+2026-11-28T16:33:59.942Z GET /internal/donors/donor3@integration.test/active-bookings
+2026-11-28T16:33:59.944Z POST /api/bookings/drv_42028fb2-491a-42d4-a500-7ac3edf0809b__donor3%40integration.test/cancel
+2026-11-28T16:33:59.946Z DELETE /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b/slots/slt_974b76df-9e26-4f91-a445-ecc0787ede76/reservation
 EMAIL_DEV_LOG {"to":"donor3@integration.test","subject":"Booking cancelled: Integration Drive"}
-2026-11-27T13:08:50.183Z GET /api/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e
-2026-11-27T13:08:50.184Z DELETE /api/donors/me
-2026-11-27T13:08:50.185Z GET /internal/donors/donor3@integration.test/active-bookings
-2026-11-27T13:08:50.187Z POST /internal/donors/donor3@integration.test/anonymize
-2026-11-27T13:08:50.189Z DELETE /api/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e
-2026-11-27T13:08:50.190Z GET /internal/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e/stats
-2026-11-27T13:08:50.192Z GET /api/drives/drv_8bc13d45-e494-467a-89d1-133e3c18428e
-Γ£ö IN01 three services complete a real HTTP booking-to-report lifecycle (268.638ms)
-2026-11-27T13:08:50.195Z POST /api/auth/login
-2026-11-27T13:08:50.210Z POST /api/drives
-2026-11-27T13:08:50.212Z POST /api/bookings
-2026-11-27T13:08:50.213Z GET /api/drives/drv_unknown_id
-2026-11-27T13:08:50.214Z POST /api/drives
-2026-11-27T13:08:50.218Z POST /api/drives/drv_74055617-0b63-44fb-b5fc-22d66754d4d1/slots
-2026-11-27T13:08:50.219Z POST /api/auth/register
-2026-11-27T13:08:50.221Z POST /api/auth/register
-2026-11-27T13:08:50.222Z POST /api/auth/login
-2026-11-27T13:08:50.232Z POST /api/auth/login
-2026-11-27T13:08:50.243Z GET /api/bookings
-2026-11-27T13:08:50.245Z GET /api/reminders
-2026-11-27T13:08:50.247Z GET /api/bookings
-2026-11-27T13:08:50.248Z GET /internal/drives/drv_unknown_id
-Γ£ö IN02 real HTTP error cases cover 400/401/403/404/409 (56.7095ms)
+2026-11-28T16:33:59.951Z GET /api/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b
+2026-11-28T16:33:59.953Z DELETE /api/donors/me
+2026-11-28T16:33:59.954Z GET /internal/donors/donor3@integration.test/active-bookings
+2026-11-28T16:33:59.960Z POST /internal/donors/donor3@integration.test/anonymize
+2026-11-28T16:33:59.963Z DELETE /api/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b
+2026-11-28T16:33:59.965Z GET /internal/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b/stats
+2026-11-28T16:33:59.967Z GET /api/drives/drv_42028fb2-491a-42d4-a500-7ac3edf0809b
+✔ IN01 three services complete a real HTTP booking-to-report lifecycle (275.303ms)
+2026-11-28T16:33:59.972Z POST /api/auth/login
+2026-11-28T16:33:59.983Z POST /api/drives
+2026-11-28T16:33:59.985Z POST /api/bookings
+2026-11-28T16:33:59.986Z GET /api/drives/drv_unknown_id
+2026-11-28T16:33:59.988Z POST /api/drives
+2026-11-28T16:33:59.990Z POST /api/drives/drv_913fb9c2-d854-46e7-bd24-90dd1a98fbf3/slots
+2026-11-28T16:33:59.992Z POST /api/auth/register
+2026-11-28T16:33:59.994Z POST /api/auth/register
+2026-11-28T16:33:59.996Z POST /api/auth/login
+2026-11-28T16:34:00.006Z POST /api/auth/login
+2026-11-28T16:34:00.017Z GET /api/bookings
+2026-11-28T16:34:00.019Z GET /api/reminders
+2026-11-28T16:34:00.021Z GET /api/bookings
+2026-11-28T16:34:00.023Z GET /internal/drives/drv_unknown_id
+✔ IN02 real HTTP error cases cover 400/401/403/404/409 (55.9194ms)
 
 [SUMMARY integration.test] 2 tests
   IN01 PASS three services complete a real HTTP booking-to-report lifecycle
   IN02 PASS real HTTP error cases cover 400/401/403/404/409
-2026-11-27T13:08:50.569Z POST /api/auth/login
-2026-11-27T13:08:50.596Z POST /api/auth/login
-2026-11-27T13:08:50.599Z POST /api/auth/login
-2026-11-27T13:08:50.602Z POST /api/auth/login
-2026-11-27T13:08:50.604Z POST /api/auth/login
-2026-11-27T13:08:50.606Z POST /api/auth/login
-2026-11-27T13:08:50.609Z POST /api/auth/login
-2026-11-27T13:08:50.611Z POST /api/auth/login
-2026-11-27T13:08:50.613Z POST /api/auth/login
-2026-11-27T13:08:50.615Z POST /api/auth/login
-Γ£ö DON-14 nine login attempts from one IP trigger 429 RATE_LIMIT (67.6185ms)
-2026-11-27T13:08:50.618Z POST /api/auth/register
+2026-11-28T16:34:00.364Z POST /api/auth/login
+2026-11-28T16:34:00.386Z POST /api/auth/login
+2026-11-28T16:34:00.389Z POST /api/auth/login
+2026-11-28T16:34:00.393Z POST /api/auth/login
+2026-11-28T16:34:00.396Z POST /api/auth/login
+2026-11-28T16:34:00.400Z POST /api/auth/login
+2026-11-28T16:34:00.403Z POST /api/auth/login
+2026-11-28T16:34:00.406Z POST /api/auth/login
+2026-11-28T16:34:00.409Z POST /api/auth/login
+2026-11-28T16:34:00.412Z POST /api/auth/login
+✔ DON-14 nine login attempts from one IP trigger 429 RATE_LIMIT (69.6533ms)
+2026-11-28T16:34:00.416Z POST /api/auth/register
 
 [SUMMARY pending-evidence.test] 2 tests
   DON-14 PASS nine login attempts from one IP trigger 429 RATE_LIMIT
   DON-16 PASS a configured Turnstile secret rejects a missing token with 401
-Γ£ö DON-16 a configured Turnstile secret rejects a missing token with 401 (2.8091ms)
-2026-11-27T13:08:50.916Z GET /api/auth/me
-2026-11-27T13:08:50.934Z GET /api/auth/me
-Γ£ö RT01 malformed and unsupported JWTs produce 401, never 500 (38.8284ms)
-2026-11-27T13:08:50.942Z POST /api/auth/register
-2026-11-27T13:08:50.951Z POST /api/auth/register
+✔ DON-16 a configured Turnstile secret rejects a missing token with 401 (3.8857ms)
+2026-11-28T16:34:00.756Z GET /api/auth/me
+2026-11-28T16:34:00.770Z GET /api/auth/me
+✔ RT01 malformed and unsupported JWTs produce 401, never 500 (39.3976ms)
+2026-11-28T16:34:00.778Z POST /api/auth/register
+2026-11-28T16:34:00.790Z POST /api/auth/register
 
 [SUMMARY runtime-robustness.test] 6 tests
   RT01 PASS malformed and unsupported JWTs produce 401, never 500
@@ -317,18 +322,21 @@ EMAIL_DEV_LOG {"to":"donor3@integration.test","subject":"Booking cancelled: Inte
   RT04 PASS jsonResponse keeps a non-204 status when the body is null
   RT05 PASS SQLite CAS is conditional and preserves JSON value types
   RT06 PASS service bindings resolve before public service URLs
-Γ£ö RT02 malformed and oversized JSON bodies use the shared error envelope (13.4881ms)
-Γ£ö RT03 malformed Worker URL parameters produce 400 (11.1406ms)
-Γ£ö RT04 jsonResponse keeps a non-204 status when the body is null (0.1616ms)
-Γ£ö RT05 SQLite CAS is conditional and preserves JSON value types (0.6387ms)
-Γ£ö RT06 service bindings resolve before public service URLs (1.039ms)
+✔ RT02 malformed and oversized JSON bodies use the shared error envelope (16.6159ms)
+✔ RT03 malformed Worker URL parameters produce 400 (12.9828ms)
+✔ RT04 jsonResponse keeps a non-204 status when the body is null (0.2049ms)
+✔ RT05 SQLite CAS is conditional and preserves JSON value types (0.806ms)
+✔ RT06 service bindings resolve before public service URLs (1.227ms)
+EMAIL_PROVIDER_FAILED Resend returned 403: {"message":"testing mode"}
+EMAIL_PROVIDER_FAILED Resend returned 403: {"message":"testing mode"}
+EMAIL_PROVIDER_FAILED Brevo returned 401: {"message":"Key not found"}
 
-[SUMMARY shared-rules.test] 18 tests
+[SUMMARY shared-rules.test] 19 tests
   SR01 PASS drive validation accepts and normalises a valid drive
-  SR02 PASS drive validation rejects bad title, date and description
+  SR02 PASS drive validation rejects bad title, date, description, city and area
   SR03 PASS slot validation accepts ranges and rejects bad times/capacity
   SR04 PASS slot overlap detection ignores non-overlaps and honours ignoreId
-  SR05 PASS drive filters apply city, status and date range
+  SR05 PASS drive filters apply city, area, status and date range
   SR06 PASS nearby filter uses haversine distance and radius
   SR07 PASS report build computes rates from booking stats
   SR08 PASS drive ownership, editability and existence guards throw correctly
@@ -342,29 +350,31 @@ EMAIL_DEV_LOG {"to":"donor3@integration.test","subject":"Booking cancelled: Inte
   SR16 PASS cancel ownership and status guards
   SR17 PASS check-in ownership and status guards
   SR18 PASS booking statistics and tomorrow helper
-Γ£ö SR01 drive validation accepts and normalises a valid drive (1.8306ms)
-Γ£ö SR02 drive validation rejects bad title, date and description (0.3733ms)
-Γ£ö SR03 slot validation accepts ranges and rejects bad times/capacity (0.5864ms)
-Γ£ö SR04 slot overlap detection ignores non-overlaps and honours ignoreId (0.1769ms)
-Γ£ö SR05 drive filters apply city, status and date range (0.2077ms)
-Γ£ö SR06 nearby filter uses haversine distance and radius (0.2613ms)
-Γ£ö SR07 report build computes rates from booking stats (0.1563ms)
-Γ£ö SR08 drive ownership, editability and existence guards throw correctly (0.172ms)
-Γ£ö SR09 eligibility accepts an adult donor with sufficient weight (0.2737ms)
-Γ£ö SR10 eligibility enforces age and weight boundaries (0.2862ms)
-Γ£ö SR11 eligibility enforces the 56-day interval and deferral (0.2515ms)
-Γ£ö SR12 eligibility rejects invalid dates and missing profiles (0.1188ms)
-Γ£ö SR13 profile validation covers full and partial updates (0.2394ms)
-Γ£ö SR14 booking key and status constants are stable (0.0735ms)
-Γ£ö SR15 bookable guard checks status, date and eligibility (0.1544ms)
-Γ£ö SR16 cancel ownership and status guards (0.1228ms)
-Γ£ö SR17 check-in ownership and status guards (0.1321ms)
-Γ£ö SR18 booking statistics and tomorrow helper (0.1569ms)
-Γä╣ tests 59
-Γä╣ suites 0
-Γä╣ pass 59
-Γä╣ fail 0
-Γä╣ cancelled 0
-Γä╣ skipped 0
-Γä╣ todo 0
-Γä╣ duration_ms 3083.0198
+  SR19 PASS email: Resend first, Brevo fallback, sender parsed, templates escaped
+✔ SR01 drive validation accepts and normalises a valid drive (2.4123ms)
+✔ SR02 drive validation rejects bad title, date, description, city and area (0.5288ms)
+✔ SR03 slot validation accepts ranges and rejects bad times/capacity (0.2742ms)
+✔ SR04 slot overlap detection ignores non-overlaps and honours ignoreId (0.2338ms)
+✔ SR05 drive filters apply city, area, status and date range (0.3359ms)
+✔ SR06 nearby filter uses haversine distance and radius (0.311ms)
+✔ SR07 report build computes rates from booking stats (0.1758ms)
+✔ SR08 drive ownership, editability and existence guards throw correctly (0.1863ms)
+✔ SR09 eligibility accepts an adult donor with sufficient weight (0.3237ms)
+✔ SR10 eligibility enforces age and weight boundaries (0.3779ms)
+✔ SR11 eligibility enforces the 56-day interval and deferral (0.4521ms)
+✔ SR12 eligibility rejects invalid dates and missing profiles (0.1682ms)
+✔ SR13 profile validation covers full and partial updates (0.2832ms)
+✔ SR14 booking key and status constants are stable (0.1117ms)
+✔ SR15 bookable guard checks status, date and eligibility (0.1964ms)
+✔ SR16 cancel ownership and status guards (0.1758ms)
+✔ SR17 check-in ownership and status guards (0.1197ms)
+✔ SR18 booking statistics and tomorrow helper (0.1641ms)
+✔ SR19 email: Resend first, Brevo fallback, sender parsed, templates escaped (20.4297ms)
+ℹ tests 60
+ℹ suites 0
+ℹ pass 60
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3247.7903

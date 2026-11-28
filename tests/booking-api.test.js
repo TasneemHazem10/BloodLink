@@ -38,7 +38,7 @@ setServiceFetch(async (url, options) => {
   if (parsed.pathname === `/internal/drives/${driveId}` && options.method === 'GET') {
     return jsonResponse(200, {
       id: driveId, title: 'API Drive', date: driveDate, status: 'scheduled',
-      organizerId: org.id, venue: 'City Hall', city: 'Kuwait',
+      organizerId: org.id, venue: 'City Hall', city: 'Cairo', area: 'Maadi',
       slots: [{ id: slotId, startTime: '09:00', endTime: '11:00', capacity: 5, booked: 0, available: 5 }]
     });
   }

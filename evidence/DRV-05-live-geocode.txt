@@ -1,31 +1,32 @@
-Captured: 2026-11-24T22:31:04.751Z
+Captured: 2026-11-28T15:52:51.408Z
 Secrets/tokens are redacted. Dummy values are labelled.
 
 DRV-05 - live Nominatim geocode and ?near= radius search
 External service: https://nominatim.openstreetmap.org/search (User-Agent: BDO-Cloud-Project/1.0)
 
 POST /api/drives -> HTTP 201
-created drive: {"id":"drv_607ffcd7-9f51-4cf6-80e2-896bfcc092c3","lat":29.3796532,"lon":47.9734174,"locationLabel":"Kuwait City, Qibla, Capital Governorate, 15005, Kuwait"}
+created drive: {"id":"drv_537f7fe5-e6b9-4f8c-9d1b-e9283de52dbd","lat":30.0443934,"lon":31.2357457,"locationLabel":"El Tahrir Square, Qasr Al Doubara, Bab al Luq, Cairo, Egypt"}
 
-GET /api/drives?near=Kuwait%20City&radius=25 -> HTTP 200
+GET /api/drives?near=Garden%20City%2C%20Cairo&radius=25 -> HTTP 200
 {
   "count": 1,
   "drives": [
     {
-      "id": "drv_607ffcd7-9f51-4cf6-80e2-896bfcc092c3",
+      "id": "drv_537f7fe5-e6b9-4f8c-9d1b-e9283de52dbd",
       "title": "Live Geocode Drive",
-      "venue": "Kuwait City",
-      "city": "Kuwait",
-      "date": "2026-12-04",
+      "venue": "Tahrir Square",
+      "city": "Cairo",
+      "area": "Downtown",
+      "date": "2026-12-08",
       "description": "Evidence run with real geocoding",
       "organizerId": "org@example.org",
       "organizerName": "Evidence Organizer",
       "status": "scheduled",
-      "lat": 29.3796532,
-      "lon": 47.9734174,
-      "locationLabel": "Kuwait City, Qibla, Capital Governorate, 15005, Kuwait",
-      "createdAt": "2026-11-24T22:31:03.472Z",
-      "distanceKm": 0,
+      "lat": 30.0443934,
+      "lon": 31.2357457,
+      "locationLabel": "El Tahrir Square, Qasr Al Doubara, Bab al Luq, Cairo, Egypt",
+      "createdAt": "2026-11-28T15:52:50.011Z",
+      "distanceKm": 1.1,
       "slots": []
     }
   ]
@@ -34,19 +35,19 @@ GET /api/drives?near=Kuwait%20City&radius=25 -> HTTP 200
 Cached geocode rows in SQLite bdo_geocodes:
 [
   {
-    "id": "kuwait_city_kuwait",
-    "lat": 29.3796532,
-    "lon": 47.9734174,
-    "label": "Kuwait City, Qibla, Capital Governorate, 15005, Kuwait",
+    "id": "tahrir_square_cairo_egypt",
+    "lat": 30.0443934,
+    "lon": 31.2357457,
+    "label": "El Tahrir Square, Qasr Al Doubara, Bab al Luq, Cairo, Egypt",
     "source": "nominatim",
-    "fetchedAt": "2026-11-24T22:31:03.472Z"
+    "fetchedAt": "2026-11-28T15:52:50.010Z"
   },
   {
-    "id": "kuwait_city",
-    "lat": 29.3796532,
-    "lon": 47.9734174,
-    "label": "Kuwait City, Qibla, Capital Governorate, 15005, Kuwait",
+    "id": "garden_city_cairo",
+    "lat": 30.0348193,
+    "lon": 31.2315001,
+    "label": "Garden City, Al-Sayyida Zeinab, Cairo, 11241, Egypt",
     "source": "nominatim",
-    "fetchedAt": "2026-11-24T22:31:04.746Z"
+    "fetchedAt": "2026-11-28T15:52:51.405Z"
   }
 ]

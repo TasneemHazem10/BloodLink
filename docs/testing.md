@@ -14,11 +14,11 @@ Commands:
 
 ```bash
 npm install
-npm test                          # 59 tests, 59 pass, 0 fail
+npm test                          # 60 tests, 60 pass, 0 fail
 npm run evidence:capture          # writes evidence/DRV-05, DON-14, DON-16 files
 node infra/scripts/dev-all.js     # or npm run dev
 npm run smoke                     # local: 22 PASS
-BDO_API_URL=http://079d67cedb.execute-api.localhost.floci.io:4566 \
+BDO_API_URL=http://f342df2e45.execute-api.localhost.floci.io:4566 \
   ORGANIZER_INVITE=<from infra/secrets.env> npm run smoke           # Floci: 22 PASS
 # Cloudflare Workers (separate URLs):
 BDO_API_URL='' BDO_DRIVE_URL=https://bdo-drive.<account>.workers.dev \
@@ -31,7 +31,7 @@ bash infra/deploy-all.sh          # Git Bash; ends with ALL CHECKS PASSED
 
 | Check | Result |
 | --- | --- |
-| `npm test` | **59 tests, 59 pass, 0 fail** (`tests/booking-api.test.js`, `donor-api.test.js`, `drive-api.test.js`, `integration.test.js`, `pending-evidence.test.js`, `shared-rules.test.js`) |
+| `npm test` | **60 tests, 60 pass, 0 fail** (`tests/booking-api.test.js`, `donor-api.test.js`, `drive-api.test.js`, `integration.test.js`, `pending-evidence.test.js`, `shared-rules.test.js`) |
 | Evidence capture | `npm run evidence:capture` wrote `evidence/DON-14-rate-limit.txt`, `evidence/DON-16-turnstile-missing-token.txt` and `evidence/DRV-05-live-geocode.txt` |
 | Local smoke | **22/22 PASS**; report `{"booked":1,"attended":1,"turnout":100,"storage":"database"}` |
 | Floci deployment | **ALL CHECKS PASSED**: drive/donor/booking health, drive list, website object, Floci dashboard |
@@ -46,8 +46,8 @@ bash infra/deploy-all.sh          # Git Bash; ends with ALL CHECKS PASSED
 | DRV-01 | `GET /api/health/drive` | `200 {status:"ok", service:"drive"}` | 200 locally and on Floci | PASS | health curl + Floci check output |
 | DRV-02 | Create valid drive as organizer | `201`, id starts `drv_`, `organizerId` = JWT id | 201 in DR02, smoke and Floci smoke | PASS | request/response + `bdo_drives` row |
 | DRV-03 | Add slot 09:00–11:00 capacity 10 | `201`, `booked:0` | 201 in DR06 and both smoke runs | PASS | response + `bdo_slots` row |
-| DRV-04 | List drives filtered by `city`, `status`, `dateFrom/dateTo` | `200`, only matching drives | 200 with filters in SR05 | PASS | query URL + response |
-| DRV-05 | `GET /api/drives?near=<place>&radius=25` | `200`, drives have `distanceKm`, geocode cached | Live Nominatim call returned `29.3796532,47.9734174` for `Kuwait City`; drive created with coordinates and near search returned `count:1, distanceKm:0`; two rows cached in `bdo_geocodes` | PASS | `evidence/DRV-05-live-geocode.txt` |
+| DRV-04 | List drives filtered by `city`, `area`, `status`, `dateFrom/dateTo` | `200`, only matching drives | 200 with filters in SR05 | PASS | query URL + response |
+| DRV-05 | `GET /api/drives?near=<place>&radius=25` | `200`, drives have `distanceKm`, geocode cached | Live Nominatim call (Egypt only) returned `30.0443934,31.2357457` for `Tahrir Square, Cairo, Egypt`; drive created in Downtown, Cairo and `?near=Garden City, Cairo&radius=25` returned `count:1, distanceKm:1.1`; rows cached in `bdo_geocodes` | PASS | `evidence/DRV-05-live-geocode.txt` |
 | DRV-06 | Report after booking + check-in | `200`, rates, `bdo_reports` row, `database` local / `s3` Floci | `booked:1, attended:1, turnout:100`, storage as expected in both smoke runs | PASS | report JSON + S3 object key |
 | DRV-07 | Create drive missing `title` | `400 VALIDATION_ERROR` | 400 in DR04 and smoke | PASS | `curl -i` output |
 | DRV-08 | `GET /api/drives/drv_unknown` | `404 NOT_FOUND` | 404 in DR11 and smoke | PASS | `curl -i` output |
@@ -56,6 +56,7 @@ bash infra/deploy-all.sh          # Git Bash; ends with ALL CHECKS PASSED
 | DRV-11 | Reserve a full slot twice via internal endpoint | first `200`, second `409`; `booked` ≤ `capacity` | Verified in DR08; DynamoDB arithmetic condition fixed with read-compare-update retry | PASS | responses + slot row before/after |
 | DRV-12 | Cancel drive after bookings | bookings cancelled, seats reset; delete blocked while bookings active | DR10/DR12 and IN01 | PASS | booking/slot rows + responses |
 | DRV-13 | PATCH `completed` on a future drive | `409 CONFLICT` | 409 in DR10 | PASS | response |
+| DRV-14 | Create a drive outside Cairo or with an unknown area; filter by `?area=` | `400 "Drives can only be held in Cairo"` / `400 "area must be one of: ..."`; `?area=nasr city` returns only that area | 400/400 and area filter in DR02/DR04, SR01/SR02/SR05 (area centres, `locate()` fallback); live `?area=Salmiya` → 400; 16 live drives migrated to Cairo | PASS | `evidence/CAIRO-MIGRATION.txt` |
 
 ## 3. Donor service — Tasneem
 
@@ -101,6 +102,7 @@ bash infra/deploy-all.sh          # Git Bash; ends with ALL CHECKS PASSED
 | BOK-17 | Organizer B views organizer A’s bookings | `403 FORBIDDEN` | 403 in BK05 | PASS | response |
 | BOK-18 | Internal endpoint without `x-internal-key` | `401 UNAUTHORIZED` | 401 in BK09 | PASS | `curl -i` output |
 | BOK-19 | Daily internal reminder route with key | `200` counts, idempotent | 200 in BK09; EventBridge rule and Worker cron wired | PASS | response + rows |
+| BOK-20 | Live email: booking as the Resend account owner, and as another donor | owner: `status=sent provider=resend` with a message id; other donor: `403`, row stored as `failed`, booking still `201` | Public site: owner `sent` (msgId `01a222fa…`), other `failed 403`; Floci Lambda: `sent` to `delivered@resend.dev`; provider order/fallback in SR19 | PASS | `evidence/RESEND-LIVE-EMAIL.txt` |
 
 ## 5. End-to-end (all three services)
 

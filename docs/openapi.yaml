@@ -55,6 +55,7 @@ paths:
       security: []
       parameters:
         - $ref: '#/components/parameters/CityQuery'
+        - $ref: '#/components/parameters/AreaQuery'
         - $ref: '#/components/parameters/StatusQuery'
         - $ref: '#/components/parameters/DateFromQuery'
         - $ref: '#/components/parameters/DateToQuery'
@@ -104,6 +105,27 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
 
+  /api/drives/areas:
+    get:
+      tags: [Drive]
+      summary: List the Cairo areas a drive can be held in
+      description: The frontend fills its Area dropdowns from this list. Matched before /api/drives/{id}.
+      security: []
+      responses:
+        '200':
+          description: City and allowed areas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  city:
+                    type: string
+                    enum: [Cairo]
+                  areas:
+                    type: array
+                    items:
+                      type: string
   /api/drives/{id}:
     parameters:
       - $ref: '#/components/parameters/IdParam'
@@ -1007,8 +1029,17 @@ components:
       name: city
       in: query
       required: false
+      description: Case-insensitive substring of the city. Every drive is in Cairo.
       schema:
         type: string
+    AreaQuery:
+      name: area
+      in: query
+      required: false
+      description: Cairo area (case-insensitive). Any other value returns 400 VALIDATION_ERROR.
+      schema:
+        type: string
+        enum: [Downtown, Garden City, Zamalek, Abbassia, Heliopolis, Nasr City, New Cairo, Maadi, Mokattam, Shubra, Ain Shams, Helwan]
     StatusQuery:
       name: status
       in: query
@@ -1041,7 +1072,7 @@ components:
       name: near
       in: query
       required: false
-      description: Place name geocoded through OpenStreetMap Nominatim.
+      description: Place name geocoded through OpenStreetMap Nominatim (searches Egypt only), e.g. Tahrir Square.
       schema:
         type: string
     RadiusQuery:
@@ -1136,7 +1167,7 @@ components:
           format: date-time
     DriveInput:
       type: object
-      required: [title, venue, city, date]
+      required: [title, venue, area, date]
       properties:
         title:
           type: string
@@ -1148,8 +1179,13 @@ components:
           maxLength: 160
         city:
           type: string
-          minLength: 2
-          maxLength: 80
+          enum: [Cairo]
+          default: Cairo
+          description: Optional. Drives can only be held in Cairo; any other city returns 400.
+        area:
+          type: string
+          enum: [Downtown, Garden City, Zamalek, Abbassia, Heliopolis, Nasr City, New Cairo, Maadi, Mokattam, Shubra, Ain Shams, Helwan]
+          description: Cairo area, matched case-insensitively and stored in this canonical form.
         date:
           type: string
           format: date
@@ -1158,7 +1194,7 @@ components:
           maxLength: 1000
     Drive:
       type: object
-      required: [id, title, venue, city, date, status, organizerId]
+      required: [id, title, venue, city, area, date, status, organizerId]
       properties:
         id:
           type: string
@@ -1169,6 +1205,10 @@ components:
           type: string
         city:
           type: string
+          enum: [Cairo]
+        area:
+          type: string
+          enum: [Downtown, Garden City, Zamalek, Abbassia, Heliopolis, Nasr City, New Cairo, Maadi, Mokattam, Shubra, Ain Shams, Helwan]
         date:
           type: string
           format: date
@@ -1190,6 +1230,7 @@ components:
           nullable: true
         locationLabel:
           type: string
+          description: Geocoded address of the venue, or "<area>, Cairo, Egypt" when the venue was not found and the area centre is used.
         createdAt:
           type: string
           format: date-time
@@ -1562,6 +1603,12 @@ components:
           type: string
         venue:
           type: string
+        area:
+          type: string
+          description: Cairo area copied from the drive (shown in confirmation and reminder emails).
+        city:
+          type: string
+          enum: [Cairo]
         donorName:
           type: string
         donorEmail:

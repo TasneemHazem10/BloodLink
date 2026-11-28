@@ -12,9 +12,10 @@
   ],
   "scripts": {
     "dev": "node infra/scripts/dev-all.js",
-    "test": "node --test --test-concurrency=1 tests",
+    "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\"",
     "smoke": "node scripts/smoke.mjs",
     "seed": "node infra/scripts/seed.js",
+    "migrate:cairo": "node infra/scripts/migrate-cairo.js",
     "zip": "node infra/scripts/zip-lambda.js",
     "zip:all": "node infra/scripts/zip-lambda.js",
     "workers:bundle": "node infra/scripts/bundle-workers.js",

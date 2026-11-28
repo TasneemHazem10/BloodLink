@@ -1,11 +1,11 @@
-# Replace the placeholder handles with the students' real GitHub usernames
+# Replace the remaining placeholder handle (Hala) with her real GitHub username
 # before inviting collaborators / enabling branch protection.
 #
 # Habiba - Drive Management
-/services/drive/    @REPLACE_WITH_HABIBA_GITHUB
-/docs/architecture.md @REPLACE_WITH_HABIBA_GITHUB
-/docs/deployment.md @REPLACE_WITH_HABIBA_GITHUB
-/docs/limitations.md @REPLACE_WITH_HABIBA_GITHUB
+/services/drive/    @habibaeldahshoury
+/docs/architecture.md @habibaeldahshoury
+/docs/deployment.md @habibaeldahshoury
+/docs/limitations.md @habibaeldahshoury
 
 # Tasneem - Donor and Eligibility
 /services/donor/    @TasneemHazem10
@@ -19,7 +19,7 @@
 /docs/individual-statements.md @REPLACE_WITH_HALA_GITHUB
 
 # Shared areas require review from all three owners.
-/frontend/          @REPLACE_WITH_HABIBA_GITHUB @TasneemHazem10 @REPLACE_WITH_HALA_GITHUB
-/shared/            @REPLACE_WITH_HABIBA_GITHUB @TasneemHazem10 @REPLACE_WITH_HALA_GITHUB
-/infra/             @REPLACE_WITH_HABIBA_GITHUB @TasneemHazem10 @REPLACE_WITH_HALA_GITHUB
-/tests/             @REPLACE_WITH_HABIBA_GITHUB @TasneemHazem10 @REPLACE_WITH_HALA_GITHUB
+/frontend/          @habibaeldahshoury @TasneemHazem10 @REPLACE_WITH_HALA_GITHUB
+/shared/            @habibaeldahshoury @TasneemHazem10 @REPLACE_WITH_HALA_GITHUB
+/infra/             @habibaeldahshoury @TasneemHazem10 @REPLACE_WITH_HALA_GITHUB
+/tests/             @habibaeldahshoury @TasneemHazem10 @REPLACE_WITH_HALA_GITHUB

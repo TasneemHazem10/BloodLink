@@ -15,7 +15,7 @@ below is claimed as done until you perform it.
 |---|---|
 | Three services + SPA + shared modules + infra | ✅ pushed on `main` (see `git log -1`) |
 | Branches `feature/s1-drive`, `feature/s2-donor`, `feature/s3-booking` | ✅ pushed (currently identical to `main`) |
-| `npm test` | ✅ 59 tests, 59 pass, 0 fail |
+| `npm test` | ✅ 60 tests, 60 pass, 0 fail |
 | Local smoke / Floci smoke | ✅ 22/22 each; repo-owned Docker Compose Floci `ALL CHECKS PASSED` (`evidence/FLOCI-DOCKER.txt`, `evidence/FLOCI-SMOKE.txt`) |
 | Public Cloudflare Workers + Neon | ✅ live at `https://bdo-organizer.bdo-organizer.workers.dev`; public smoke 22/22 |
 | Evidence files | ✅ `evidence/NPM-TEST.txt`, `LOCAL-SMOKE.txt`, `DRV-05-live-geocode.txt`, `DON-14-rate-limit.txt`, `DON-16-turnstile-missing-token.txt`, `TURNSTILE-LIVE-VALIDATION.txt`, `TURNSTILE-LIVE-*.png`, `E2E-04-*.png`, `FLOCI-DOCKER.txt`, `FLOCI-SMOKE.txt`, `PUBLIC-DEPLOYMENT.txt`, `PUBLIC-SMOKE.txt`, `PUBLIC-E2E-*.png`, `PUBLIC-E2E-CAPTURE.txt`, `BROWSER-RENDER-REGRESSION.txt`, `LAB-07-CHECK.txt`, `LAB-08-CHECK.txt`, `LAB-08-K6.txt`, `lab-04-postman-collection.json` |
@@ -202,7 +202,7 @@ Select-String -Path *.md,docs/*.md -Pattern 'PLACEHOLDER|REPLACE_WITH|PENDING|DE
 ```bash
 npm install
 npm run dev                 # local: SPA :8090, APIs :3001/:3002/:3003
-npm test                    # 59 tests
+npm test                    # 60 tests
 npm run seed                # demo accounts (invite blood2026)
 npm run evidence:capture    # regenerate DRV-05 / DON-14 / DON-16 evidence
 npm run zip:all             # Lambda zips for Floci

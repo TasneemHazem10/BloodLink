@@ -182,7 +182,7 @@ npm test -w @bdo/donor
 npm test -w @bdo/booking
 ```
 
-`npm test` runs **59 tests, 59 pass, 0 fail**, across `tests/{booking-api,donor-api,drive-api,integration,pending-evidence,runtime-robustness,shared-rules}.test.js`. `docs/testing.md` keeps the DRV-01–13, DON-01–16, BOK-01–19 and E2E-01–06 case IDs; fill its Actual/Result columns only after capturing output.
+`npm test` runs **60 tests, 60 pass, 0 fail**, across `tests/{booking-api,donor-api,drive-api,integration,pending-evidence,runtime-robustness,shared-rules}.test.js`. `docs/testing.md` keeps the DRV-01–13, DON-01–16, BOK-01–19 and E2E-01–06 case IDs; fill its Actual/Result columns only after capturing output.
 
 Local smoke `scripts/smoke.mjs` reports **22 PASS**: register/login, drive and slot, eligibility, booking `201`, duplicate `409`, reminders (1 sent + 1 skipped), check-in `attended`, donation recorded, report `{booked:1,attended:1,turnout:100,storage:"database"}`, and 401/403/404/400/409 cases. It creates fresh accounts each run and supports `BDO_API_URL` for Floci. Floci smoke through the API Gateway also reports **22 PASS**, with report `storage:"s3"`. Booking ids use `driveId__donorId`; `idParam()` accepts them and cancel/check-in are verified.
 
@@ -200,7 +200,7 @@ bash infra/deploy-all.sh
 bash infra/check.sh
 ```
 
-This creates one API Gateway, three Lambdas, all nine DynamoDB tables, an S3 website `bdo-web`, an S3 report bucket, three IAM roles, three CloudWatch log groups and an EventBridge reminder rule. `infra/.state` records `API_ID`/`API_URL`; `infra/secrets.env` is generated with random JWT/internal/invite values and must never be committed. The verified API Gateway is `http://079d67cedb.execute-api.localhost.floci.io:4566`; `bash infra/check.sh` ends with **ALL CHECKS PASSED** (drive/donor/booking health 200, drive list 200, website 200, Floci dashboard 200). Container/image/volume evidence is in `evidence/FLOCI-DOCKER.txt`.
+This creates one API Gateway, three Lambdas, all nine DynamoDB tables, an S3 website `bdo-web`, an S3 report bucket, three IAM roles, three CloudWatch log groups and an EventBridge reminder rule. `infra/.state` records `API_ID`/`API_URL`; `infra/secrets.env` is generated with random JWT/internal/invite values and must never be committed. The verified API Gateway is `http://f342df2e45.execute-api.localhost.floci.io:4566`; `bash infra/check.sh` ends with **ALL CHECKS PASSED** (drive/donor/booking health 200, drive list 200, website 200, Floci dashboard 200). Container/image/volume evidence is in `evidence/FLOCI-DOCKER.txt`.
 
 Website: `<FLOCI_URL>/bdo-web/index.html` (normally `http://localhost:4566/bdo-web/index.html`).
 
@@ -264,10 +264,10 @@ Video guidance (≤5 minutes): show the public URL first, run steps 1–9 quickl
 | 3. Service/API list, ER diagram, CRUD | `docs/api.md` (all 39 routes), `docs/data-model.md` (ER + CRUD), `docs/openapi.yaml` |
 | 4. Methodology / technical solution | This guide sections 2–4; file structure; shared runtime table |
 | 5. External integration | `shared/external/*.js`; `docs/architecture.md` section 6; Turnstile widget in `auth.js`; `EMAIL_DEV_LOG` vs Resend response. Live Nominatim evidence is in `evidence/DRV-05-live-geocode.txt`; live Resend evidence in `evidence/RESEND-LIVE-EMAIL.txt`; `TEST_MODE` is used only in tests/smoke |
-| 6. Deployment approach | `docs/deployment.md`; verified Floci `ALL CHECKS PASSED` at `http://079d67cedb.execute-api.localhost.floci.io:4566`; public Cloudflare + Neon URLs, health/CORS, config and Neon rows in `evidence/PUBLIC-DEPLOYMENT.txt`; public smoke in `evidence/PUBLIC-SMOKE.txt`; public browser in `evidence/PUBLIC-E2E-*.png` |
+| 6. Deployment approach | `docs/deployment.md`; verified Floci `ALL CHECKS PASSED` at `http://f342df2e45.execute-api.localhost.floci.io:4566`; public Cloudflare + Neon URLs, health/CORS, config and Neon rows in `evidence/PUBLIC-DEPLOYMENT.txt`; public smoke in `evidence/PUBLIC-SMOKE.txt`; public browser in `evidence/PUBLIC-E2E-*.png` |
 | 7. GitHub repository | `[REPO_URL]` + branches, `v1.0` and source ZIP exist; PR/review evidence — **not yet created** |
 | 8. Demo video | `[VIDEO_URL]` recorded from **https://bdo-organizer.bdo-organizer.workers.dev** — **not yet created** |
-| 9. Testing | `npm test` 59/59; local smoke 22/22; Floci smoke 22/22 (`storage:"s3"`); public Cloudflare/Neon smoke 22/22 (`storage:"database"`); `docs/testing.md` case IDs + captured `curl`/Postman responses, test-run screenshots, DB rows |
+| 9. Testing | `npm test` 60/60; local smoke 22/22; Floci smoke 22/22 (`storage:"s3"`); public Cloudflare/Neon smoke 22/22 (`storage:"database"`); `docs/testing.md` case IDs + captured `curl`/Postman responses, test-run screenshots, DB rows |
 | 10. Limitations | `docs/limitations.md` with reason + improvement per item |
 | Individual statements | `docs/individual-statements.md` — three statements, nine mandatory items each; replace all placeholders |
 
@@ -283,10 +283,10 @@ Video guidance (≤5 minutes): show the public URL first, run steps 1–9 quickl
 - [x] SPA with all eight routes and screens for organizer, donor and booking workflows.
 - [x] Shared router, store abstraction (SQLite/DynamoDB/Neon), crypto, validation, service client and external integrations.
 - [x] Local one-command dev environment on ports 8090/3001/3002/3003 with WAL-protected SQLite; seed final message fixed to 8090.
-- [x] Floci deployment completes: `ALL CHECKS PASSED` at `http://079d67cedb.execute-api.localhost.floci.io:4566`; 9 DynamoDB tables, 3 `bdo-*` Lambdas, `bdo-drive-reports` and `bdo-web` S3 buckets; drive/donor/booking health, drive list, website and Floci dashboard all return 200.
+- [x] Floci deployment completes: `ALL CHECKS PASSED` at `http://f342df2e45.execute-api.localhost.floci.io:4566`; 9 DynamoDB tables, 3 `bdo-*` Lambdas, `bdo-drive-reports` and `bdo-web` S3 buckets; drive/donor/booking health, drive list, website and Floci dashboard all return 200.
 - [x] Floci fixes: relative `fileb://dist/lambda/<service>.zip` paths, Lambda `AWS_ENDPOINT_URL=http://floci:4566`, DynamoDB `reserveSeat()` read-compare-update with retry, S3 `forcePathStyle`, and `serverless-http` Buffer normalization in `shared/router.js`.
 - [x] Booking ids use `driveId__donorId`; `idParam()` accepts them and cancel/check-in are verified locally and on Floci.
-- [x] `npm test`: 59 tests, 59 pass, 0 fail across `tests/{booking-api,donor-api,drive-api,integration,pending-evidence,runtime-robustness,shared-rules}.test.js`.
+- [x] `npm test`: 60 tests, 60 pass, 0 fail across `tests/{booking-api,donor-api,drive-api,integration,pending-evidence,runtime-robustness,shared-rules}.test.js`.
 - [x] Local smoke `scripts/smoke.mjs`: 22 PASS with fresh accounts each run and `BDO_API_URL` support; Floci smoke through the gateway: 22 PASS, report `storage:"s3"`.
 - [x] Public Cloudflare Workers + Neon deployment is live at `https://bdo-organizer.bdo-organizer.workers.dev`; all three health endpoints 200 with correct CORS, deployed config points to the public Workers, and public smoke is 22/22 (`evidence/PUBLIC-DEPLOYMENT.txt`, `evidence/PUBLIC-SMOKE.txt`, `evidence/PUBLIC-E2E-*.png`). All three Workers set `global_fetch_strictly_public`; the Cron Trigger is declared in `services/booking/wrangler.toml`.
 - [x] This documentation set (no source, package, infra, test or README file was modified).

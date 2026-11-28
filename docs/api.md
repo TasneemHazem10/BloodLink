@@ -45,8 +45,9 @@ On Floci all three services share one front door; on Workers and locally each se
 | Method & path | Access | Input | Validation / business rules | Success | Errors |
 | --- | --- | --- | --- | --- | --- |
 | `GET /api/health/drive` | Public | — | — | `200 { status:"ok", service:"drive", time:<ISO> }` | — |
-| `GET /api/drives` | Public | Query: `city`, `status`, `dateFrom`, `dateTo`, `near`, `radius` | `city` substring (case-insensitive); `status` ∈ `scheduled/cancelled/completed`; dates valid; `near` geocoded by Nominatim then haversine filter; `radius` 1–500 km (default 25). Sorted by date, or by distance when `near` | `200 { count, drives:[DriveWithSlots] }`; each slot gains `available = max(0, capacity - booked)` | `400` bad filter/radius; `502` geocoder unavailable |
-| `POST /api/drives` | Auth: `organizer` | Body: `title`, `venue`, `city`, `date`, `description?` | `title` 3–120, `venue` 3–160, `city` 2–80, valid date, `description` ≤ 1000; venue+city geocoded (failure tolerated, coordinates `null`) | `201 Drive` with `id:drv_<uuid>`, `organizerId`, `organizerName`, `status:"scheduled"`, `lat`, `lon`, `locationLabel`, `createdAt` | `401`, `403`, `400` |
+| `GET /api/drives` | Public | Query: `city`, `area`, `status`, `dateFrom`, `dateTo`, `near`, `radius` | `city` substring (case-insensitive); `area` one of the 12 Cairo areas (case-insensitive, else `400`); `status` ∈ `scheduled/cancelled/completed`; dates valid; `near` geocoded by Nominatim then haversine filter; `radius` 1–500 km (default 25). Sorted by date, or by distance when `near` | `200 { count, drives:[DriveWithSlots] }`; each slot gains `available = max(0, capacity - booked)` | `400` bad filter/radius; `502` geocoder unavailable |
+| `POST /api/drives` | Auth: `organizer` | Body: `title`, `venue`, `area`, `date`, `city?` (`Cairo`), `description?` | `title` 3–120, `venue` 3–160, `city` must be `Cairo` (default), `area` ∈ Downtown, Garden City, Zamalek, Abbassia, Heliopolis, Nasr City, New Cairo, Maadi, Mokattam, Shubra, Ain Shams, Helwan; valid date, `description` ≤ 1000; venue geocoded as `<venue>, Cairo, Egypt` (Egypt only), falling back to the area centre | `201 Drive` with `id:drv_<uuid>`, `organizerId`, `organizerName`, `status:"scheduled"`, `lat`, `lon`, `locationLabel`, `createdAt` | `401`, `403`, `400` |
+| `GET /api/drives/areas` | Public | none | none | `200 { city: "Cairo", areas: [12 area names] }`; the frontend fills its Area dropdowns from this list |
 | `GET /api/drives/:id` | Public | Path `id` | `idParam`; drive must exist | `200 DriveWithSlots` (slots sorted by `startTime`) | `400` bad id, `404` drive not found |
 | `PUT /api/drives/:id` | Auth: `organizer` | Path `id`; body: any editable drive fields | Owner check (`organizerId === user.id`), drive must be `scheduled`, merged input revalidated as for create; address change re-geocodes | `200 Drive` | `401`, `403`, `409` not owner/not editable, `404`, `400` |
 | `PATCH /api/drives/:id/status` | Auth: `organizer` | Path `id`; body: `{ status }` | `status` ∈ three values; owner; only from `scheduled`; cannot set `scheduled`; `completed` only on/before drive date; `cancelled` calls Booking cancellations and resets all slot `booked` to 0 | `200 Drive` with `status`, `statusChangedAt` | `401`, `403`, `404`, `400`, `409` invalid transition, `502` if Booking call fails |
@@ -133,8 +134,8 @@ Replace `<...>` placeholders with real local/dev values. `TEST_MODE=1` and `EMAI
 
 ```bash
 curl -s http://localhost:3001/api/health/drive
-curl -s 'http://localhost:3001/api/drives?city=Kuwait&status=scheduled&dateFrom=2026-11-01'
-curl -s 'http://localhost:3001/api/drives?near=Salmiya&radius=25'
+curl -s 'http://localhost:3001/api/drives?area=Nasr%20City&status=scheduled&dateFrom=2026-11-01'
+curl -s 'http://localhost:3001/api/drives?near=Tahrir%20Square&radius=25'
 ```
 
 ### 6.2 Register an organizer and a donor
@@ -161,7 +162,7 @@ DONOR_JWT='<donor-token>'
 ```bash
 curl -s -X POST http://localhost:3001/api/drives \
   -H "authorization: Bearer $ORG_JWT" -H 'content-type: application/json' \
-  -d '{"title":"Community Blood Drive","venue":"City Health Centre","city":"Kuwait City","date":"2026-12-01","description":"Demo"}'
+  -d '{"title":"Community Blood Drive","venue":"Dar Al Fouad Hospital","city":"Cairo","area":"Nasr City","date":"2026-12-01","description":"Demo"}'
 # -> 201; copy the returned id into DRIVE_ID
 
 curl -s -X POST "http://localhost:3001/api/drives/$DRIVE_ID/slots" \
@@ -225,7 +226,7 @@ const stats = await fetch(`http://localhost:3003/internal/drives/${driveId}/stat
 ```bash
 # 400: missing title
 curl -i -X POST http://localhost:3001/api/drives -H "authorization: Bearer $ORG_JWT" \
-  -H 'content-type: application/json' -d '{"venue":"Hall","city":"Kuwait City","date":"2026-12-01"}'
+  -H 'content-type: application/json' -d '{"venue":"Hall","city":"Cairo","area":"Maadi","date":"2026-12-01"}'
 
 # 401: no token
 curl -i http://localhost:3002/api/donors/me

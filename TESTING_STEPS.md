@@ -17,7 +17,7 @@ For the Cloud Labs tool flow (Git Bash, Docker Compose, AWS CLI profile `floci`,
 ```powershell
 node --version          # must be 22 or newer
 npm install
-npm test                # expect: 59 tests, 59 pass, 0 fail
+npm test                # expect: 60 tests, 60 pass, 0 fail
 npm run dev             # starts APIs on 3001/3002/3003 and SPA on 8090
 npm run browser:check   # expect: PASS; verifies stale renders cannot overwrite a new screen
 ```
@@ -80,7 +80,7 @@ must **not** contain `passwordHash`.
 ### 2.2 Create a drive and slots (Habiba)
 
 ```powershell
-$driveBody = @{ title='API Test Drive'; venue='Kuwait City'; city='Kuwait'; date=$driveDate; description='Created by curl' } | ConvertTo-Json -Compress
+$driveBody = @{ title='API Test Drive'; venue='Cairo Tower'; city='Cairo'; area='Zamalek'; date=$driveDate; description='Created by curl' } | ConvertTo-Json -Compress
 $drive = curl.exe -s -X POST "$DRIVE/api/drives" -H 'Content-Type: application/json' -H "Authorization: Bearer $orgToken" --data-raw $driveBody | ConvertFrom-Json
 $drive.id; $drive.status        # drv_... , scheduled
 
@@ -88,8 +88,8 @@ $slot = curl.exe -s -X POST "$DRIVE/api/drives/$($drive.id)/slots" -H 'Content-T
   --data-raw '{"startTime":"09:00","endTime":"11:00","capacity":2}' | ConvertFrom-Json
 $slot.id; $slot.booked          # slt_... , 0
 
-curl.exe -s "$DRIVE/api/drives?city=kuwait&status=scheduled"
-curl.exe -s "$DRIVE/api/drives?near=Kuwait%20City&radius=25"
+curl.exe -s "$DRIVE/api/drives?area=Zamalek&status=scheduled"
+curl.exe -s "$DRIVE/api/drives?near=Tahrir%20Square&radius=25"
 ```
 
 Expected: the drive appears in both list responses; the `near` result includes `distanceKm`.
@@ -210,7 +210,7 @@ reminder row exists for each send attempt, and `bdo_geocodes` contains the live 
 ```powershell
 npm run smoke                                         # local: expect 22/22 PASS
 # Floci (after deployment), API URL is in infra/.state:
-$env:BDO_API_URL='http://079d67cedb.execute-api.localhost.floci.io:4566'
+$env:BDO_API_URL='http://f342df2e45.execute-api.localhost.floci.io:4566'
 npm run smoke                                         # expect 22/22 PASS, storage:"s3"
 bash infra/check.sh                                   # expect all PASS / ALL CHECKS PASSED
 
@@ -278,7 +278,7 @@ from every screenshot before adding it to the report.
 
 ## Quick pass/fail checklist
 
-- [ ] `npm test` → 59/59
+- [ ] `npm test` → 60/60
 - [ ] Local smoke → 22/22
 - [ ] Floci smoke → 22/22, `storage:"s3"`
 - [ ] All health endpoints → 200

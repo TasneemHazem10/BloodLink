@@ -1,26 +1,45 @@
-RESEND LIVE EMAIL EVIDENCE (public Cloudflare Workers + Neon)
-Captured: 2026-11-25
+RESEND LIVE EMAIL EVIDENCE (public Cloudflare Workers + Neon, and Floci)
+Captured: 2026-11-28 (replaces the 2026-11-25 run; same provider, new account key)
 
 Configuration
-  emailProvider: resend (preferred over Brevo when RESEND_API_KEY is set)
+  Provider order: Resend first; Brevo only as an optional fallback when BREVO_API_KEY is
+                  also set (it is not set). See shared/external/email.js.
   EMAIL_MODE: live
-  EMAIL_FROM: Blood Donation Drive <onboarding@resend.dev>
-  Key source: Worker secret only (never committed, never shown in this file)
+  EMAIL_FROM: Blood Donation Drive <onboarding@resend.dev>  (Resend's shared test sender)
+  Key: RESEND_API_KEY from the team's own Resend account, kept only in the git-ignored
+       infra/secrets.env, the bdo-booking Worker secret and the Floci Lambda environment.
+       Never committed, never printed in this file.
 
-Controlled delivery check
-  A single organizer/driver/booking journey was run with the Resend account
-  owner's own address as the donor recipient. Resend's free testing mode only
-  permits delivery to that address; all other demo recipients are rejected with
-  HTTP 403 and recorded as `failed` rows rather than crashing the booking flow.
+Why emails had not been arriving before
+  The public Booking Worker used a Resend key from another account. With the shared test
+  sender onboarding@resend.dev, Resend delivers ONLY to the address that owns the Resend
+  account. Every other recipient gets HTTP 403:
+    "You can only send testing emails to your own email address (...). To send emails to
+     other recipients, please verify a domain at resend.com/domains ..."
+  The app records these as status=failed in bdo_reminders (shown in the organizer's
+  Emails tab) instead of failing the booking. Brevo was tried as a replacement but its
+  sign-up phone verification could not be completed, so Resend was kept.
 
-  POST /api/reminders/send -> HTTP 200
-  {"date":"<drive date>","eligible":1,"sent":1,"skipped":0,"failed":0,"emailMode":"live"}
+1. Key check (Resend's official test inbox, no real recipient)
+  POST https://api.resend.com/emails  to delivered@resend.dev
+  -> 200 {"id":"01a222f4-8bf1-73e8-8662-a639d1d2235d"}
 
-  bdo_reminders rows for the authorised recipient (recipient redacted):
-  type=confirmation status=sent provider=resend messageId=01a212a2-f97d-7c3b-90e7-672b3b730d77
-  type=reminder     status=sent provider=resend messageId=01a212a2-fbfb-7add-8dfd-9d5f84945c59
+2. Public site: a donor booked a seat in the browser (bdo-organizer.bdo-organizer.workers.dev)
+  Captured with `npx wrangler tail bdo-booking --format json` and the bdo_reminders table
+  (recipients masked):
+  2026-11-28T16:25:32Z confirmation  failed  to h***@gmail.com    Resend returned 403 (not the account owner)
+  2026-11-28T16:26:41Z confirmation  sent    to h***@bue.edu.eg   provider=resend
+                                             messageId=01a222fa-f770-7aaf-a36f-30fd837f9545
+  The second donor address is the Resend account owner, so the confirmation was accepted
+  and delivered to that inbox.
 
-  Unauthorised demo recipients (random @demo.org addresses used by the repeatable
-  smoke script) produce status=failed with a redacted Resend 403 message. This is
-  expected in Resend testing mode and is documented in docs/limitations.md.
-  No API key, recipient address or JWT is included in this evidence file.
+3. Floci: same flow through API Gateway -> bdo-booking-service Lambda (EMAIL_MODE=live)
+  organizer register 201, drive "Floci Email Check" 201 (Cairo Tower | Zamalek, Cairo),
+  slot 201, donor delivered@resend.dev register 201, booking 201
+  GET /api/reminders -> confirmation sent resend to delivered@resend.dev
+                        messageId=01a22301-4127-71b7-bf7f-3b85e8175d57
+
+Limitation (also in docs/limitations.md)
+  Until a domain is verified in Resend, only the Resend account owner's address receives
+  email. For the demo, book with that address. Verifying a domain and setting EMAIL_FROM to
+  an address on it lets every donor receive confirmations and reminders, with no code change.

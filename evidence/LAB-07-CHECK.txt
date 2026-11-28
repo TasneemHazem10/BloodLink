@@ -1,5 +1,6 @@
 == Lab 7 BDO deployment checks ==
-API Gateway: http://079d67cedb.execute-api.localhost.floci.io:4566
+Captured: 2026-11-28, command: bash infra/setup-lab7.sh (runs infra/check-lab7.sh)
+API Gateway: http://f342df2e45.execute-api.localhost.floci.io:4566
 PASS  01 AWS floci profile account 000000000000
 PASS  02 Floci health endpoint
 PASS  03 Floci dashboard
@@ -14,3 +15,25 @@ PASS  11 Lambda bdo-drive-service is Active
 PASS  12 Lambda bdo-donor-service is Active
 PASS  13 S3 bucket bdo-web exists
 Result: 13 passed, 0 failed
+
+== Lab 7 Part 3 Step 4: what API Gateway holds ==
+aws apigatewayv2 get-apis   -> bdo-http-api | f342df2e45 | HTTP
+aws apigatewayv2 get-routes -> 43 routes (16 Drive, 12 Donor, 13 Booking, 2 OPTIONS preflight)
+aws apigatewayv2 get-stages -> $default (auto-deploy)
+
+== Lab 7 Part 3 API tests (docs/aws-api-tests.http, sent with curl) ==
+T1  GET /api/health/drive   -> 200 {"status":"ok","service":"drive","runtime":"lambda",...}
+    GET /api/health/donor   -> 200 {"status":"ok","service":"donor","runtime":"lambda",...}
+    GET /api/health/booking -> 200 {"status":"ok","service":"booking","runtime":"lambda",...}
+T2  GET /api/drives -> 200
+T3  POST /api/drives {} without token -> 401 {"error":{"code":"UNAUTHORIZED","message":"Login token is required"}}
+    POST /api/auth/register {"email":"nope","password":"1"} -> 400 {"error":{"code":"VALIDATION_ERROR","message":"email must be a valid email address"}}
+T4  DELETE /api/bookings/x (no such route) -> 404 {"message":"Not Found"}   (answered by API Gateway; no Lambda log line)
+    GET /api/does-not-exist               -> 404 {"message":"Not Found"}
+T5  OPTIONS /api/drives, Origin http://localhost:4566 -> 204, access-control-allow-origin: http://localhost:4566
+T6  OPTIONS /api/drives, Origin https://evil.example  -> 204, no access-control-allow-origin header (browser blocks)
+
+== Lab 7 Part 5: follow the requests ==
+DynamoDB: bdo_bookings holds the smoke-test booking with status "attended"
+CloudWatch Logs: one line per request in /aws/lambda/bdo-*-service (see evidence/FLOCI-SMOKE.txt)
+S3: reports/<driveId>/<reportId>.csv written to bdo-drive-reports by the Drive report

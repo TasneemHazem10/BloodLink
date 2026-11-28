@@ -124,8 +124,9 @@ async function captureLiveGeocode() {
     .set('Authorization', `Bearer ${orgToken}`)
     .send({
       title: 'Live Geocode Drive',
-      venue: 'Kuwait City',
-      city: 'Kuwait',
+      venue: 'Tahrir Square',
+      city: 'Cairo',
+      area: 'Downtown',
       date: new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10),
       description: 'Evidence run with real geocoding'
     });
@@ -140,9 +141,9 @@ async function captureLiveGeocode() {
   // Respect the Nominatim usage policy (no more than one request per second).
   await new Promise((resolve) => setTimeout(resolve, 1200));
 
-  const near = await request(app).get('/api/drives?near=Kuwait%20City&radius=25');
+  const near = await request(app).get('/api/drives?near=Garden%20City%2C%20Cairo&radius=25');
   lines.push('');
-  lines.push(`GET /api/drives?near=Kuwait%20City&radius=25 -> HTTP ${near.status}`);
+  lines.push(`GET /api/drives?near=Garden%20City%2C%20Cairo&radius=25 -> HTTP ${near.status}`);
   lines.push(JSON.stringify(near.body, null, 2));
   lines.push('');
   lines.push('Cached geocode rows in SQLite bdo_geocodes:');

@@ -1,0 +1,59 @@
+CAIRO-ONLY DRIVES: CODE CHANGE AND DATA MIGRATION EVIDENCE
+Captured: 2026-11-28
+
+Rule (services/drive/services/driveRules.js)
+  Every drive is held in Cairo. city is always "Cairo" (optional in the request; any other
+  city -> 400 "Drives can only be held in Cairo"). area is required and must be one of:
+    Downtown, Garden City, Zamalek, Abbassia, Heliopolis, Nasr City,
+    New Cairo, Maadi, Mokattam, Shubra, Ain Shams, Helwan
+  (any other value -> 400 "area must be one of: ..."). GET /api/drives accepts ?area=.
+  The venue is geocoded as "<venue>, Cairo, Egypt" with Nominatim countrycodes=eg. If the
+  venue is not found, or resolves outside Greater Cairo, the drive is placed at its area's
+  centre (AREA_CENTRES, taken from OpenStreetMap). Bookings copy the area so emails read
+  "<venue>, <area>, Cairo".
+
+Live checks against the public Workers after `CF_CODE_ONLY=1 node infra/scripts/configure-cloudflare.js`
+  GET /api/drives?area=Maadi    -> 200 {"count":0,"drives":[]}   (before migration)
+  GET /api/drives?area=Salmiya  -> 400 VALIDATION_ERROR "area must be one of: Downtown, ..."
+  site js/views/drives.js       -> "Find a donation drive in Cairo", Area dropdown
+
+Migration: infra/scripts/migrate-cairo.js (npm run migrate:cairo)
+
+  Floci DynamoDB (DATA_DRIVER=dynamo AWS_ENDPOINT_URL=http://localhost:4566)
+    --dry-run : 1 of 1 drive(s) need moving to Cairo
+    run       : drv_b132fd5a... "Node Smoke Drive": Kuwait City -> Downtown, Cairo
+    --relocate: re-placed at the Downtown centre (Tahrir Square 30.0444, 31.2357)
+
+  Public Neon database (DATA_DRIVER=neon, DATABASE_URL from git-ignored infra/secrets.env)
+    --dry-run : 16 of 16 drive(s) need moving to Cairo   (same drive ids as the live API)
+    run       : 16 of 16 drive(s) moved to Cairo (spread over the 12 areas; their bookings
+                received the same area/city)
+    GET https://bdo-drive.bdo-organizer.workers.dev/api/drives
+              -> drives: 16, by city: {"Cairo":16}
+                 Garden City | 30.0348 31.2315 | Garden City, Cairo, Egypt
+                 Zamalek     | 30.063  31.2196 | Zamalek, Cairo, Egypt
+                 Abbassia    | 30.0728 31.2841 | Abbassia, Cairo, Egypt
+                 Heliopolis  | 30.1006 31.3329 | Heliopolis, Cairo, Egypt
+    (The old test drives' venue "City Health Centre" is not a real Cairo place, so they use
+     the area centre.)
+
+New drives created after the change (live geocoding, Egypt only)
+  Floci smoke : Dar Al Fouad Hospital -> Nasr City, Cairo 30.065786, 31.3196279
+  Floci email : Cairo Tower           -> Zamalek, Cairo "Cairo Tower, Al Borg Street, Gezira, Cairo"
+  DRV-05      : Tahrir Square         -> 30.0443934, 31.2357457 (evidence/DRV-05-live-geocode.txt)
+
+Tests: npm test -> 60 tests, 60 pass (evidence/NPM-TEST.txt); SR01/SR02/SR05/DR02/DR04
+cover the Cairo rules, area filter, area centres and locate().
+
+Public geocoding by the deployed Drive Worker (read-only nearby search, 28 Nov 2026)
+  GET https://bdo-drive.bdo-organizer.workers.dev/api/drives?near=Tahrir%20Square&radius=5
+    -> count 8, nearest first: Downtown 0 km (x2), Garden City 1.1 km (x2), Zamalek 2.6 km (x2),
+       Shubra 4.1 km, Mokattam 4.7 km
+  GET ...?near=Tahrir%20Square&radius=1  -> count 2 (Downtown 0 km, Downtown 0 km)
+  The Worker geocoded "Tahrir Square" through Nominatim (Egypt only) and filtered by haversine distance.
+
+Area list served by the API (frontend no longer keeps its own copy)
+  GET /api/drives/areas -> 200 {"city":"Cairo","areas":["Downtown","Garden City",...,"Helwan"]}
+  Floci (through API Gateway, route 43 of 43): verified 28 Nov 2026.
+  Public Workers: needs the next code-only deploy (CF_CODE_ONLY=1); until then the deployed page
+  uses its built-in copy of the same 12 areas.

@@ -6,11 +6,26 @@ const ok = (body) => ({ status: 200, body });
 const created = (body) => ({ status: 201, body });
 const noContent = () => ({ status: 204, body: null });
 
+// Where the code is running, reported by the health routes (Lab 7 Part 2):
+// AWS sets AWS_LAMBDA_FUNCTION_NAME inside every Lambda function.
+function runtimeName() {
+  const env = typeof process !== 'undefined' && process.env ? process.env : {};
+  if (env.AWS_LAMBDA_FUNCTION_NAME) return 'lambda';
+  if (typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers') return 'worker';
+  return 'pc';
+}
+
 function corsHeaders(requestOrigin) {
   const allowed = config().corsOrigins.split(',').map((item) => item.trim()).filter(Boolean);
-  const origin = requestOrigin && allowed.includes(requestOrigin) ? requestOrigin : allowed[0] || '*';
+  // A browser origin that is not on the allow-list gets no
+  // Access-Control-Allow-Origin header at all (Lab 7 T6), so the browser
+  // refuses to hand it the response. Calls without an Origin header
+  // (curl, service-to-service) keep the first allowed origin.
+  const corsOrigin = requestOrigin
+    ? (allowed.includes(requestOrigin) ? requestOrigin : null)
+    : (allowed[0] || '*');
   return {
-    'Access-Control-Allow-Origin': origin,
+    ...(corsOrigin ? { 'Access-Control-Allow-Origin': corsOrigin } : {}),
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'content-type, authorization, x-internal-key',
     'Access-Control-Max-Age': '86400',
@@ -40,4 +55,4 @@ function jsonResponse(status, body, headers = {}) {
   });
 }
 
-module.exports = { ok, created, noContent, corsHeaders, jsonResponse };
+module.exports = { ok, created, noContent, corsHeaders, jsonResponse, runtimeName };

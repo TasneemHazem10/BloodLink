@@ -1,4 +1,4 @@
-Captured: 2026-11-25T19:01:10.497Z
+Captured: 2026-11-28T16:51:31.972Z
 URL: https://bdo-organizer.bdo-organizer.workers.dev/#/
 Method: delay /api/drives by 2500ms, then navigate from #/ to #/login before the response arrives
 Result: PASS

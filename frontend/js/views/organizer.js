@@ -1,7 +1,11 @@
 import { request } from '../api.js';
 import { esc, formatDate, statusBadge, emptyState, toast, confirmDialog, formValue, isCurrent } from '../ui.js';
+import { CITY, loadAreas, areaOptions, locationText } from '../areas.js';
 
 export async function renderOrganizer(root, ctx) {
+  if (!isCurrent(ctx)) return;
+  let areas = [];
+  try { areas = await loadAreas(); } catch (error) { toast(`Could not load Cairo areas: ${error.message}`, 'error'); }
   if (!isCurrent(ctx)) return;
   root.innerHTML = `<section class="section">
     <div class="panel-title"><div><h2>Organizer dashboard</h2><p class="muted">Create drives, manage slots, check in donors and follow turnout.</p></div>
@@ -11,8 +15,9 @@ export async function renderOrganizer(root, ctx) {
       <form id="createDriveForm" class="stack">
         <div class="form-grid">
           <div class="field"><label for="title">Title</label><input id="title" name="title" required minlength="3" /></div>
-          <div class="field"><label for="city">City</label><input id="city" name="city" required /></div>
-          <div class="field"><label for="venue">Venue</label><input id="venue" name="venue" required /></div>
+          <div class="field"><label for="city">City</label><input id="city" name="city" value="${CITY}" readonly /></div>
+          <div class="field"><label for="area">Area in Cairo</label><select id="area" name="area" required>${areaOptions(areas, '', areas.length ? 'Choose an area' : 'Areas unavailable')}</select></div>
+          <div class="field"><label for="venue">Venue</label><input id="venue" name="venue" required placeholder="e.g. Cairo University Hospital" /></div>
           <div class="field"><label for="date">Date</label><input id="date" name="date" type="date" required /></div>
         </div>
         <div class="field"><label for="description">Description</label><textarea id="description" name="description" rows="2"></textarea></div>
@@ -48,14 +53,14 @@ export async function renderOrganizer(root, ctx) {
         <div class="panel"><div class="panel-title"><h3>Your drives</h3><span class="small muted">${drives.length} total</span></div>
           <div class="stack">${drives.map((item) => `<div class="timeline-item" style="display:block">
             <div style="display:flex;justify-content:space-between;gap:8px"><strong>${esc(item.title)}</strong>${statusBadge(item.status)}</div>
-            <div class="small muted">${formatDate(item.date)} · ${esc(item.city)}</div>
+            <div class="small muted">${formatDate(item.date)} · ${esc(locationText(item))}</div>
             <div class="card-actions mt"><button class="btn btn-light btn-small" data-select="${esc(item.id)}">Manage</button>
               ${item.status === 'scheduled' ? `<button class="btn btn-danger btn-small" data-cancel-drive="${esc(item.id)}">Cancel drive</button>` : ''}
               ${item.status === 'cancelled' ? `<button class="btn btn-danger btn-small" data-delete-drive="${esc(item.id)}">Delete</button>` : ''}</div>
           </div>`).join('')}</div>
         </div>
         <div class="panel"><div class="panel-title"><div><h3>${esc(drive.title)}</h3>
-            <p class="muted small">${formatDate(drive.date)} · ${esc(drive.venue)}</p></div></div>
+            <p class="muted small">${formatDate(drive.date)} · ${esc(drive.venue)}, ${esc(locationText(drive))}</p></div></div>
           <div class="card-actions">
             <button class="btn btn-small ${tab === 'slots' ? 'btn-primary' : 'btn-light'}" data-tab="slots">Slots</button>
             <button class="btn btn-small ${tab === 'bookings' ? 'btn-primary' : 'btn-light'}" data-tab="bookings">Bookings</button>
@@ -208,7 +213,7 @@ export async function renderOrganizer(root, ctx) {
     const form = event.currentTarget;
     try {
       const created = await request('drive', 'POST', '/api/drives', { body: {
-        title: formValue(form, 'title'), venue: formValue(form, 'venue'), city: formValue(form, 'city'),
+        title: formValue(form, 'title'), venue: formValue(form, 'venue'), city: CITY, area: formValue(form, 'area'),
         date: formValue(form, 'date'), description: formValue(form, 'description')
       } });
       if (!isCurrent(ctx)) return;

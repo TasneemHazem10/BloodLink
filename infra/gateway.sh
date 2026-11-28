@@ -33,7 +33,7 @@ add_route() {
 }
 
 DRIVE_ROUTES=(
-  'GET /api/health/drive' 'GET /api/drives' 'POST /api/drives' 'GET /api/drives/{id}'
+  'GET /api/health/drive' 'GET /api/drives' 'POST /api/drives' 'GET /api/drives/areas' 'GET /api/drives/{id}'
   'PUT /api/drives/{id}' 'PATCH /api/drives/{id}/status' 'DELETE /api/drives/{id}'
   'POST /api/drives/{id}/slots' 'PUT /api/drives/{id}/slots/{slotId}' 'DELETE /api/drives/{id}/slots/{slotId}'
   'GET /api/drives/{id}/report' 'GET /api/drives/{id}/reports'

@@ -168,3 +168,21 @@ These are the build notes and difficulties encountered while assembling the rebu
 * **Problem:** a Floci smoke run failed at organizer registration with `409 "Organizer invite code is not correct"` because the deployed Donor Lambda still had the older random invite `blood-a38385`, while the git-ignored `infra/secrets.env` had been updated to `blood2026`. In addition, `source infra/secrets.env` failed in Git Bash because the file had a UTF-8 BOM and unquoted values containing `<` and `&`.
 * **Fix:** normalised the git-ignored secrets file (BOM removed, every value quoted), rebuilt the Lambda zips from current code, and redeployed with `bash infra/deploy-all.sh` so all three Lambdas use the current secrets.
 * **Status:** redeploy ends with `ALL CHECKS PASSED`; the Floci smoke is **22/22 PASS** with report `storage:"s3"`, captured in `evidence/FLOCI-SMOKE.txt`. This was configuration drift, not a code defect.
+
+### Entry 27 — Floci deployment on a fresh Windows machine (28 Nov 2026)
+
+* **Problem:** the final brief makes Floci the required deployment, but the deployment PC had no Docker, WSL or AWS CLI. After installing them, Docker Desktop kept reporting "Virtual Machine Platform is not enabled": the feature showed as Enabled, but its Host Compute Service (`vmcompute.exe`) was never installed because Windows deferred the pending component install on every plain restart.
+* **Fix:** installed AWS CLI, k6, WSL and Docker Desktop with winget, enabled Virtual Machine Platform with DISM, and restarted with the "install updates" flag so the pending components were applied. Also fixed `npm test` for Node 24 (glob instead of a folder), the Lab 8 header checks (Git Bash `grep -iF` crashes), `lab7-vars.sh` leaving `set -e` on in the user's shell, CORS for unknown origins (no header, Lab 7 T6) and health `runtime` (Lab 7 Part 2).
+* **Status:** Lab 7 checks 13/13, smoke 22/22 through API Gateway, Lab 8 checks 22/22, k6 against the gateway 0% failed (`evidence/FLOCI-DOCKER.txt`, `LAB-07-CHECK.txt`, `LAB-08-*.txt`).
+
+### Entry 28 — Drives restricted to Cairo; existing drives migrated
+
+* **Problem:** every drive (Floci and the public Neon database) was in Kuwait City; drives must be in Cairo, Egypt. Plain area geocoding was unreliable: "Downtown, Cairo" matched a guest house, "Heliopolis, Cairo" the ancient site, and adding the area to a venue made real places such as Cairo Tower unfindable.
+* **Fix:** `driveRules.js` fixes the city to Cairo and requires one of 12 Cairo areas (`?area=` filter, area dropdowns in the UI); the venue is geocoded as `<venue>, Cairo, Egypt` with `countrycodes=eg`, falling back to an area-centre table. `infra/scripts/migrate-cairo.js` moved the existing drives (dry run first).
+* **Status:** 60/60 tests; 1 Floci drive and 16 public drives migrated (`evidence/CAIRO-MIGRATION.txt`).
+
+### Entry 29 — Emails were not reaching donors
+
+* **Problem:** donors booking on the public site never received emails. Resend's shared sender `onboarding@resend.dev` only delivers to the Resend account owner, so every other address got 403 (stored as `failed`). Brevo was tried as a replacement, but its sign-up phone verification could not be completed.
+* **Fix:** kept Resend (tried first, Brevo only an optional fallback), installed a team Resend key on the Booking Worker with a code-only Cloudflare deploy (`CF_CODE_ONLY=1`, existing secrets untouched) and on the Floci Lambda; email templates now escape user text and include a plain-text part. Quoted `DATABASE_URL` in the secrets file because its `&` broke `source`.
+* **Status:** a booking by the Resend account owner on the public site was sent (`provider=resend`), others still fail with 403 as expected; the Floci Lambda sent to `delivered@resend.dev` (`evidence/RESEND-LIVE-EMAIL.txt`). Reaching every donor needs a verified domain.

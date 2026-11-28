@@ -1,44 +1,70 @@
 FLOCI DOCKER COMPOSE DEPLOYMENT EVIDENCE
-Captured: 2026-11-25
+Captured: 2026-11-28 (fresh deployment on a clean Windows 11 Pro machine)
 Repository: blood-donation-drive-organizer
 
-Docker start (from the project root):
+Machine preparation (Lab 6 "Before You Start" / Quick Installation Guide):
+  winget install Amazon.AWSCLI            -> aws-cli/2.42.5
+  winget install k6 --source winget       -> k6 v2.4.0
+  wsl --install --no-distribution         -> WSL 3.0.5.0, kernel 6.18.58.1
+  winget install Docker.DockerDesktop     -> Docker Desktop 4.100.1, Engine 29.9.3
+  dism /online /enable-feature /featurename:VirtualMachinePlatform /all
+  (Virtual Machine Platform needed a restart with the install-updates flag
+   before the Host Compute Service vmcompute.exe was installed.)
+  AWS CLI profile "floci": test/test, us-east-1, endpoint_url http://localhost:4566
+  node v24.15.0, npm 11.12.1, git 2.51.2
+
+Docker start (from the project root, Git Bash):
   docker compose -f infra/floci/docker-compose.yml up -d
 
-Compose settings verified:
+Compose settings:
   container_name : bdo-floci
   image          : floci/floci:latest-compat
   publish        : 4566:4566
   environment    : AWS_DEFAULT_REGION=us-east-1, dummy AWS creds test/test, FLOCI_STORAGE_MODE=hybrid
   volumes        : /var/run/docker.sock:/var/run/docker.sock, floci_floci-data:/app/data
 
-The previous emulator container was stopped without deleting its named volume.
-infra/.state was cleared so this Docker deployment created a fresh HTTP API.
+docker ps:
+  NAMES       IMAGE                       STATUS                  PORTS
+  bdo-floci   floci/floci:latest-compat   Up (healthy)            0.0.0.0:4566->4566/tcp
 
-Floci health:
-  http://localhost:4566/_floci/health -> 200
-  docker ps: bdo-floci Up (healthy), 0.0.0.0:4566->4566/tcp
+Lab 6 Part 1 check:
+  aws sts get-caller-identity --query Account --output text  -> 000000000000
+  aws dynamodb list-tables                                    -> {"TableNames": []}
+  http://localhost:4566/_floci/health                         -> 200
+  http://localhost:4566/_floci/ui (Floci Dash)                -> 200
 
-Full lab deployment (Git Bash):
-  bash infra/deploy-all.sh
-  Result: ALL CHECKS PASSED
-  API Gateway: http://079d67cedb.execute-api.localhost.floci.io:4566
-  Website:     http://localhost:4566/bdo-web/index.html
+Lab 6 base deployment:  bash infra/setup-all.sh
+  Created infra/secrets.env (generated JWT/internal key/invite; not committed)
+  API Gateway ready: http://f342df2e45.execute-api.localhost.floci.io:4566
+  Student 1 deployed: Lambda bdo-drive-service (DynamoDB + S3 + IAM + CloudWatch Logs)
+  Student 2 deployed: Lambda bdo-donor-service (DynamoDB + IAM + CloudWatch Logs)
+  Student 3 deployed: Lambda bdo-booking-service (DynamoDB + IAM + CloudWatch Logs + EventBridge)
+  PASS Drive/Donor/Booking health, Drive list, Floci dashboard
+  (Website 404 at this stage is expected: Lab 7 publishes it.)
 
-Verification output:
-  API Gateway: http://079d67cedb.execute-api.localhost.floci.io:4566
-  PASS  Drive health (200)
-  PASS  Donor health (200)
-  PASS  Booking health (200)
-  PASS  Drive list (200)
-  PASS  Website file (200)
-  PASS  Floci dashboard (200)
-  DynamoDB tables:
-  bdo_bookings bdo_donations bdo_donors bdo_drives bdo_geocodes bdo_reminders bdo_reports bdo_slots bdo_users
-  Lambda functions:
-  bdo-booking-service bdo-donor-service bdo-drive-service
-  S3 buckets:
-  bdo-drive-reports bdo-web
-  ALL CHECKS PASSED
+Lab 7 deployment:  bash infra/setup-lab7.sh  -> Result: 13 passed, 0 failed
+  (details in evidence/LAB-07-CHECK.txt)
 
-Next evidence: evidence/FLOCI-SMOKE.txt (22/22 PASS through this gateway).
+Deployed resources (AWS CLI, floci profile):
+  API Gateway  : bdo-http-api  f342df2e45  HTTP, stage $default, 43 routes
+  Lambda       : bdo-drive-service | bdo-donor-service | bdo-booking-service
+                 all nodejs24.x, handler lambda.handler, one IAM role each
+  IAM roles    : bdo-drive-role, bdo-donor-role, bdo-booking-role (least-privilege inline policies)
+  DynamoDB     : bdo_drives bdo_slots bdo_reports bdo_geocodes      (Student 1)
+                 bdo_users bdo_donors bdo_donations                (Student 2)
+                 bdo_bookings bdo_reminders                        (Student 3)
+  S3           : bdo-web (website), bdo-drive-reports (turnout CSV snapshots)
+  CloudWatch   : /aws/lambda/bdo-drive-service, /aws/lambda/bdo-donor-service, /aws/lambda/bdo-booking-service
+  EventBridge  : bdo-daily-reminders  cron(0 6 * * ? *)  ENABLED -> bdo-booking-service
+
+AWS services per student (brief: minimum 3 each, in their own service):
+  Student 1 Drive Management   : Lambda, DynamoDB, S3, IAM, CloudWatch Logs (+ shared API Gateway)
+  Student 2 Donor & Eligibility: Lambda, DynamoDB, IAM, CloudWatch Logs     (+ shared API Gateway)
+  Student 3 Booking & Reminder : Lambda, DynamoDB, IAM, CloudWatch Logs, EventBridge (+ shared API Gateway)
+
+Website: http://localhost:4566/bdo-web/index.html
+  index.html 200 text/html; css text/css; js/config.js points all three services at the gateway;
+  http://localhost:4566/bdo-web/.env -> 404 (no secrets in the public bucket)
+
+Next evidence: evidence/FLOCI-SMOKE.txt (22/22 PASS through this gateway),
+               evidence/LAB-08-CHECK.txt (22/22), evidence/LAB-08-K6.txt (k6 against the gateway).

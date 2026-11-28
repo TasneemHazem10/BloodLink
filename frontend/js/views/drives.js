@@ -1,10 +1,13 @@
 import { request } from '../api.js';
 import { esc, formatDate, statusBadge, emptyState, toast, confirmDialog, isCurrent } from '../ui.js';
+import { loadAreas, areaOptions, locationText } from '../areas.js';
+
+const FILTERS = ['area', 'dateFrom', 'dateTo', 'near', 'radius'];
 
 function driveCard(drive) {
   const seats = (drive.slots || []).reduce((total, slot) => total + Math.max(0, slot.capacity - slot.booked), 0);
   return `<article class="card">
-    <div class="card-meta">${statusBadge(drive.status)}<span>${esc(drive.city)}</span>
+    <div class="card-meta">${statusBadge(drive.status)}<span>${esc(locationText(drive))}</span>
       ${drive.distanceKm !== undefined ? `<span>📏 ${esc(drive.distanceKm)} km away</span>` : ''}</div>
     <h3>${esc(drive.title)}</h3>
     <p>${esc(drive.description || 'Donation drive open for bookings.')}</p>
@@ -15,14 +18,17 @@ function driveCard(drive) {
 
 export async function renderDrives(root, ctx) {
   const q = ctx.query;
+  let areas = [];
+  try { areas = await loadAreas(); } catch (error) { toast(`Could not load Cairo areas: ${error.message}`, 'error'); }
+  if (!isCurrent(ctx)) return;
   root.innerHTML = `<section class="section" style="margin-top:8px">
-    <div class="section-head"><div><h2>Find a donation drive</h2><p>Search live drives by city, date or distance from a place.</p></div></div>
+    <div class="section-head"><div><h2>Find a donation drive in Cairo</h2><p>Search live drives by area, date or distance from a place.</p></div></div>
     <form id="searchForm" class="panel">
       <div class="filters">
-        <div class="field"><label for="city">City</label><input id="city" name="city" placeholder="e.g. Kuwait City" value="${esc(q.city || '')}" /></div>
+        <div class="field"><label for="area">Area</label><select id="area" name="area">${areaOptions(areas, q.area || '', areas.length ? 'All of Cairo' : 'Areas unavailable')}</select></div>
         <div class="field"><label for="dateFrom">From</label><input id="dateFrom" name="dateFrom" type="date" value="${esc(q.dateFrom || '')}" /></div>
         <div class="field"><label for="dateTo">To</label><input id="dateTo" name="dateTo" type="date" value="${esc(q.dateTo || '')}" /></div>
-        <div class="field"><label for="near">Near a place</label><input id="near" name="near" placeholder="e.g. Salmiya" value="${esc(q.near || '')}" /></div>
+        <div class="field"><label for="near">Near a place</label><input id="near" name="near" placeholder="e.g. Tahrir Square" value="${esc(q.near || '')}" /></div>
         <div class="field"><label for="radius">Radius (km)</label><input id="radius" name="radius" type="number" min="1" max="500" value="${esc(q.radius || '25')}" /></div>
       </div>
       <div class="form-actions"><button class="btn btn-primary" type="submit">Search drives</button>
@@ -35,7 +41,7 @@ export async function renderDrives(root, ctx) {
     event.preventDefault();
     const form = event.currentTarget;
     const params = new URLSearchParams();
-    ['city', 'dateFrom', 'dateTo', 'near', 'radius'].forEach((key) => {
+    FILTERS.forEach((key) => {
       if (form.elements[key].value) params.set(key, form.elements[key].value);
     });
     ctx.navigate(`#/drives${params.toString() ? `?${params}` : ''}`);
@@ -43,7 +49,7 @@ export async function renderDrives(root, ctx) {
 
   try {
     const query = new URLSearchParams();
-    ['city', 'dateFrom', 'dateTo', 'near', 'radius'].forEach((key) => { if (q[key]) query.set(key, q[key]); });
+    FILTERS.forEach((key) => { if (q[key]) query.set(key, q[key]); });
     const data = await request('drive', 'GET', `/api/drives${query.size ? `?${query}` : ''}`, { auth: false });
     if (!isCurrent(ctx)) return;
     root.querySelector('#driveResults').innerHTML = data.drives && data.drives.length
@@ -66,7 +72,7 @@ export async function renderDriveDetail(root, ctx) {
     const map = Number.isFinite(drive.lat) && Number.isFinite(drive.lon)
       ? `<a class="btn btn-light btn-small" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${drive.lat}&mlon=${drive.lon}#map=16/${drive.lat}/${drive.lon}">Open map (OpenStreetMap)</a>` : '';
     root.querySelector('#driveDetail').innerHTML = `<div class="panel">
-      <div class="panel-title"><div><h2>${esc(drive.title)}</h2><p class="muted">${statusBadge(drive.status)} · ${esc(drive.city)}</p></div>${map}</div>
+      <div class="panel-title"><div><h2>${esc(drive.title)}</h2><p class="muted">${statusBadge(drive.status)} · ${esc(locationText(drive))}</p></div>${map}</div>
       <div class="kv">
         <div><span>Date</span><strong>${formatDate(drive.date)}</strong></div>
         <div><span>Venue</span><strong>${esc(drive.venue)}</strong></div>

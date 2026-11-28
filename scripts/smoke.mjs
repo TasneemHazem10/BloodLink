@@ -81,7 +81,7 @@ await api('donor', 'GET', '/api/auth/me', undefined, donToken, 200);
 
 const date = new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10);
 const drive = await api('drive', 'POST', '/api/drives', {
-  title: 'Node Smoke Drive', venue: 'City Health Centre', city: 'Kuwait City', date, description: 'Full flow'
+  title: 'Node Smoke Drive', venue: 'Dar Al Fouad Hospital', city: 'Cairo', area: 'Nasr City', date, description: 'Full flow'
 }, orgToken, 201);
 const driveId = drive.data?.id;
 const slot = await api('drive', 'POST', `/api/drives/${driveId}/slots`, {

@@ -38,15 +38,21 @@ status_is() {
   [ "$code" = "$expected" ]
 }
 header_has() {
-  curl -sI --max-time 10 "$1" 2>/dev/null | tr -d '\r' | grep -qiF "$2"
+  # Read the headers first: config.sh enables pipefail, and `grep -q` exiting
+  # early on a match would make `tr` die with SIGPIPE and fail the check.
+  # Match in bash, not `grep -iF`: Git Bash's GNU grep 3.0 aborts on -iF.
+  local headers
+  headers="$(curl -sI --max-time 10 "$1" 2>/dev/null | tr -d '\r' || true)"
+  [[ "${headers,,}" == *"${2,,}"* ]]
 }
 cors_ok() {
   # OPTIONS responses have no body, so there is no need for -o /dev/null
   # (which returns curl write error 23 under some Git Bash builds).
-  curl -s -D - --max-time 10 -X OPTIONS \
+  local headers
+  headers="$(curl -s -D - --max-time 10 -X OPTIONS \
     -H 'Origin: http://localhost:8090' -H 'Access-Control-Request-Method: GET' \
-    "$BASE_DRIVE/api/drives" 2>/dev/null | tr -d '\r' \
-    | grep -qiE '^access-control-allow-origin: http://localhost:8090'
+    "$BASE_DRIVE/api/drives" 2>/dev/null | tr -d '\r' || true)"
+  grep -qiE '^access-control-allow-origin: http://localhost:8090' <<< "$headers"
 }
 malformed_json_is_400() {
   status_is 400 "$BASE_DRIVE/api/drives" -X POST -H 'Content-Type: application/json' --data '{'

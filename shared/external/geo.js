@@ -23,8 +23,8 @@ async function geocode(place) {
   if (cached) return cached;
 
   if (config().testMode) {
-    // Deterministic local fake used only by automated tests.
-    const fake = { lat: 29.37 + (query.length % 5) / 100, lon: 47.98 + (query.length % 7) / 100, label: place, source: 'test' };
+    // Deterministic local fake used only by automated tests (around central Cairo).
+    const fake = { lat: 30.04 + (query.length % 5) / 100, lon: 31.23 + (query.length % 7) / 100, label: place, source: 'test' };
     await getStore().put('bdo_geocodes', { id: cacheKey, ...fake, fetchedAt: now() });
     return fake;
   }
@@ -33,6 +33,9 @@ async function geocode(place) {
   url.searchParams.set('q', place);
   url.searchParams.set('format', 'jsonv2');
   url.searchParams.set('limit', '1');
+  // Drives are only held in Cairo, so search Egypt only: "Maadi" or
+  // "Tahrir Square" must never resolve to a place in another country.
+  url.searchParams.set('countrycodes', 'eg');
   try {
     const response = await fetch(url, {
       headers: { 'User-Agent': 'BDO-Cloud-Project/1.0 (class project)', 'Accept-Language': 'en' },

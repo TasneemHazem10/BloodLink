@@ -4,11 +4,11 @@ const { route } = require('../../shared/router');
 const bookings = require('./controllers/bookings');
 const reminders = require('./controllers/reminders');
 const internal = require('./controllers/internal');
-const { ok } = require('../../shared/http');
+const { ok, runtimeName } = require('../../shared/http');
 const { now } = require('../../shared/context');
 
 module.exports = [
-  route('GET', '/api/health/booking', () => ok({ status: 'ok', service: 'booking', time: now() })),
+  route('GET', '/api/health/booking', () => ok({ status: 'ok', service: 'booking', runtime: runtimeName(), time: now() })),
   route('POST', '/api/bookings', bookings.createBooking, { auth: true, roles: ['donor'] }),
   route('GET', '/api/bookings/mine', bookings.myBookings, { auth: true }),
   route('GET', '/api/bookings', bookings.driveBookings, { auth: true, roles: ['organizer'] }),

@@ -13,13 +13,13 @@ This is the start-to-finish testing playbook for the project. It tells you **wha
 
 | Check | Command | Expected result | Evidence |
 |---|---|---|---|
-| Unit/API tests | `npm test` | 59 tests, 59 pass, 0 fail | `evidence/NPM-TEST.txt` |
+| Unit/API tests | `npm test` | 60 tests, 60 pass, 0 fail | `evidence/NPM-TEST.txt` |
 | Local full journey | `npm run smoke` with local stack running | `SMOKE: 22/22 PASS` | `evidence/LOCAL-SMOKE.txt` |
 | Browser stale-render regression | `npm run browser:check` | `BROWSER RENDER REGRESSION: PASS`, 0 exceptions | `evidence/BROWSER-RENDER-REGRESSION.txt` |
 | Floci/Lab 7 deployment | `bash infra/setup-all.sh`, `bash infra/setup-lab7.sh`, `bash infra/check-lab7.sh` | `13 passed, 0 failed` | `evidence/LAB-07-CHECK.txt`, `evidence/FLOCI-DOCKER.txt` |
 | Floci full journey | `BDO_API_URL=<gateway URL> npm run smoke` | `SMOKE: 22/22 PASS`, `storage:"s3"` | `evidence/FLOCI-SMOKE.txt` |
 | Lab 8 checks | `bash infra/check-lab8.sh` | `22 passed, 0 failed` | `evidence/LAB-08-CHECK.txt` |
-| k6 load | `k6 run k6/bdo-load-test.js` | 600 checks passed, p(95) < 500 ms, failed rate 0.00% | `evidence/LAB-08-K6.txt` |
+| k6 load (Floci API Gateway) | `K6_BASE_URL=<gateway URL> k6 run k6/bdo-load-test.js` | 792/792 checks, 528 requests, p(95) 25.72 ms, failed rate 0.00% | `evidence/LAB-08-K6.txt` |
 | Public Cloudflare/Neon | `npm run smoke` with three public `BDO_*_URL` values | `SMOKE: 22/22 PASS` | `evidence/PUBLIC-SMOKE.txt`, `evidence/PUBLIC-DEPLOYMENT.txt` |
 | Public browser | `npm run browser:check` with the default public URL | PASS; home/drives screens load from Workers | `evidence/PUBLIC-E2E-CAPTURE.txt`, `evidence/PUBLIC-E2E-*.png` |
 
@@ -97,7 +97,7 @@ npm run smoke
 npm run browser:check
 ```
 
-Expected: `59 tests, 59 pass, 0 fail`, `SMOKE: 22/22 PASS`, and `BROWSER RENDER REGRESSION: PASS`.
+Expected: `60 tests, 60 pass, 0 fail`, `SMOKE: 22/22 PASS`, and `BROWSER RENDER REGRESSION: PASS`.
 
 The smoke script creates fresh accounts on every run, so repeats do not collide with the 56-day donation rule. It checks the full journey plus `400`, `401`, `403`, `404` and `409` cases and finishes with a report containing `booked:1`, `attended:1`, `turnoutRate:100`, `storage:"database"`.
 
@@ -133,11 +133,11 @@ Expected: `201` for both, each with a JWT. `GET $DONOR/api/auth/me` must not ret
 Drive service (Habiba):
 
 ```powershell
-$driveBody = @{title='API Test Drive';venue='Kuwait City';city='Kuwait';date=$date;description='Created by curl'} | ConvertTo-Json -Compress
+$driveBody = @{title='API Test Drive';venue='Cairo Tower';city='Cairo';area='Zamalek';date=$date;description='Created by curl'} | ConvertTo-Json -Compress
 $drive = curl.exe -s -X POST "$DRIVE/api/drives" -H 'Content-Type: application/json' -H "Authorization: Bearer $orgToken" --data-raw $driveBody | ConvertFrom-Json
 $slot = curl.exe -s -X POST "$DRIVE/api/drives/$($drive.id)/slots" -H 'Content-Type: application/json' -H "Authorization: Bearer $orgToken" --data-raw '{"startTime":"09:00","endTime":"11:00","capacity":2}' | ConvertFrom-Json
-curl.exe -s "$DRIVE/api/drives?city=kuwait&status=scheduled"
-curl.exe -s "$DRIVE/api/drives?near=Kuwait%20City&radius=25"
+curl.exe -s "$DRIVE/api/drives?area=Zamalek&status=scheduled"
+curl.exe -s "$DRIVE/api/drives?near=Tahrir%20Square&radius=25"
 ```
 
 Expected: drive `status:scheduled`, slot `booked:0`, drive present in both list responses; `near` result contains `distanceKm`.
@@ -303,13 +303,15 @@ bash infra/scale-test.sh stop
 bash infra/check-lab8.sh | tee evidence/LAB-08-CHECK.txt
 ```
 
-k6 directly:
+k6 directly, against the deployed Floci API Gateway (the recorded run) or the local stack:
 
 ```bash
+source infra/lab7-vars.sh
+K6_BASE_URL="$API_URL" "/c/Program Files/k6/k6.exe" run k6/bdo-load-test.js
 K6_BASE_URL=http://localhost:3001 "/c/Program Files/k6/k6.exe" run k6/bdo-load-test.js
 ```
 
-Thresholds: `p(95) < 500 ms` and `http_req_failed < 5%`. The recorded run is `evidence/LAB-08-K6.txt`. The full lab tool mapping is in [`docs/lab-guide.md`](docs/lab-guide.md).
+Thresholds: `p(95) < 500 ms` and `http_req_failed < 5%`. The recorded run is `evidence/LAB-08-K6.txt` (Floci gateway, 10 VUs for 30 s). The full lab tool mapping is in [`docs/lab-guide.md`](docs/lab-guide.md).
 
 ---
 
@@ -383,7 +385,8 @@ In Git Bash for the lab checks:
 ```bash
 bash infra/check-lab7.sh | tee evidence/LAB-07-CHECK.txt
 bash infra/check-lab8.sh | tee evidence/LAB-08-CHECK.txt
-K6_BASE_URL=http://localhost:3001 "/c/Program Files/k6/k6.exe" run k6/bdo-load-test.js | tee evidence/LAB-08-K6.txt
+source infra/lab7-vars.sh
+K6_BASE_URL="$API_URL" "/c/Program Files/k6/k6.exe" run --no-color k6/bdo-load-test.js | tee evidence/LAB-08-K6.txt
 ```
 
 `npm run browser:check` writes its own evidence file. Public screenshots are captured by the git-ignored helper described in `evidence/PUBLIC-E2E-CAPTURE.txt`; if you do not have that helper, capture the same screens manually. Do not invent a result that you did not observe.

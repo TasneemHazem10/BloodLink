@@ -1,6 +1,6 @@
 # Individual contribution statements
 
-These statements describe **the code that exists in this workspace**. Functional claims are verified by `npm test` (59/59), local + Floci + public Cloudflare/Neon smoke (22/22 each) and the captured files in `evidence/`. The team repository is **https://github.com/TasneemHazem10/blood_donation-cloud-.git**; `main` and three `feature/*` branches are pushed, and `v1.0` plus `bdo-organizer-v1.0.zip` were created from the verified deployment commit, but there are still no PRs/reviews or real per-student commits; no authorship claim is made for the import commit. Local browser screenshots are `evidence/E2E-04-*.png` and public browser screenshots are `evidence/PUBLIC-E2E-*.png`. Public deployment evidence is `evidence/PUBLIC-DEPLOYMENT.txt` and `evidence/PUBLIC-SMOKE.txt`. The demo video remains uncreated by the team. Turnstile is now validated live with Cloudflare's free published dummy test keys (`evidence/TURNSTILE-LIVE-VALIDATION.txt`); no paid or production key was used. Replace every remaining `[PLACEHOLDER]` with a real artefact before submitting the report; see `docs/git-workflow.md`.
+These statements describe **the code that exists in this workspace**. Functional claims are verified by `npm test` (60/60), local + Floci + public Cloudflare/Neon smoke (22/22 each) and the captured files in `evidence/`. The team repository is **https://github.com/TasneemHazem10/blood_donation-cloud-.git**; `main` and three `feature/*` branches are pushed, and `v1.0` plus `bdo-organizer-v1.0.zip` were created from the verified deployment commit, but there are still no PRs/reviews or real per-student commits; no authorship claim is made for the import commit. Local browser screenshots are `evidence/E2E-04-*.png` and public browser screenshots are `evidence/PUBLIC-E2E-*.png`. Public deployment evidence is `evidence/PUBLIC-DEPLOYMENT.txt` and `evidence/PUBLIC-SMOKE.txt`. The demo video remains uncreated by the team. Turnstile is now validated live with Cloudflare's free published dummy test keys (`evidence/TURNSTILE-LIVE-VALIDATION.txt`); no paid or production key was used. Replace every remaining `[PLACEHOLDER]` with a real artefact before submitting the report; see `docs/git-workflow.md`.
 
 Shared evidence placeholders used below:
 
@@ -19,10 +19,10 @@ Owned component: **Drive Management service** (`services/drive/`), from organize
 
 | Function | Source | What it does |
 | --- | --- | --- |
-| `createDrive(ctx)` | `services/drive/controllers/drives.js` | Validates input, geocodes venue+city, stores a drive with owner and `scheduled` status |
+| `createDrive(ctx)` | `services/drive/controllers/drives.js` | Validates input (city must be Cairo, area one of 12 Cairo areas), geocodes `<venue>, Cairo, Egypt` with an area-centre fallback, stores a drive with owner and `scheduled` status |
 | `updateDrive(ctx)` / `changeStatus(ctx)` / `deleteDrive(ctx)` | same | Owner-checked edit, legal status transitions (cancel/complete with cross-service side effects), guarded delete |
 | `createSlot(ctx)` / `updateSlot(ctx)` / `deleteSlot(ctx)` | same | Slot CRUD with time/capacity rules, overlap detection and booked-seat guard |
-| `listDrives(ctx)` / `getDrive(ctx)` | same | Public list with city/status/date filters, optional `near` radius search, slot availability summary |
+| `listDrives(ctx)` / `getDrive(ctx)` | same | Public list with city/area/status/date filters, optional `near` radius search, slot availability summary |
 | `getReport(ctx)` / `listReports(ctx)` | same, `services/drive/services/driveRules.js` | Builds fill/turnout/no-show rates from Booking stats, stores snapshot, lists snapshots |
 | `reserveSeat(ctx)` / `releaseSeat(ctx)` | same | Internal atomic seat reserve/release for Booking |
 | `filterDrives` / `filterNear` / `buildReport` / `validateDriveInput` / `validateSlotInput` / `assertNoOverlap` | `services/drive/services/driveRules.js` | Pure business rules used by the controllers |
@@ -35,7 +35,7 @@ Function list is present in source and exercised by `npm test` / Floci smoke. Gi
 Implemented the organizer area in `frontend/js/views/organizer.js`:
 
 * Organizer dashboard listing only drives whose `organizerId` equals the logged-in user.
-* "New drive" form (title, city, venue, date, description) calling `POST /api/drives`.
+* "New drive" form (title, fixed city Cairo, Cairo area dropdown, venue, date, description) calling `POST /api/drives`; the drives search has an Area dropdown (`frontend/js/areas.js`).
 * Slots tab: add slot, view `booked/capacity`, delete unbooked slot.
 * Bookings tab: read `GET /api/bookings?driveId=…` and check donors in as `attended` or `no_show` (the check-in button lives in the Booking service but is presented here).
 * Report tab: generate a turnout report and display rates plus storage location.
@@ -46,11 +46,11 @@ Evidence placeholder: `[EVIDENCE: screenshots of #/organizer with create form, s
 
 ### 3. Backend/API work
 
-Routes registered in `services/drive/routes.js` (15 total):
+Routes registered in `services/drive/routes.js` (16 total):
 
 | Public / organizer | Internal |
 | --- | --- |
-| `GET /api/health/drive`, `GET /api/drives`, `POST /api/drives`, `GET /api/drives/:id`, `PUT /api/drives/:id`, `PATCH /api/drives/:id/status`, `DELETE /api/drives/:id`, `POST/PUT/DELETE /api/drives/:id/slots[...]`, `GET /api/drives/:id/report`, `GET /api/drives/:id/reports` | `GET /internal/drives/:id`, `POST /internal/drives/:id/slots/:slotId/reservation`, `DELETE /internal/drives/:id/slots/:slotId/reservation` |
+| `GET /api/health/drive`, `GET /api/drives`, `GET /api/drives/areas`, `POST /api/drives`, `GET /api/drives/:id`, `PUT /api/drives/:id`, `PATCH /api/drives/:id/status`, `DELETE /api/drives/:id`, `POST/PUT/DELETE /api/drives/:id/slots[...]`, `GET /api/drives/:id/report`, `GET /api/drives/:id/reports` | `GET /internal/drives/:id`, `POST /internal/drives/:id/slots/:slotId/reservation`, `DELETE /internal/drives/:id/slots/:slotId/reservation` |
 
 Runtime files: `server.js` (Express, port 3001), `lambda.js` (serverless-http + DynamoDB), `worker.js` (Cloudflare Worker + Neon). All use the same routes and controllers via `shared/router.js`.
 
@@ -71,7 +71,7 @@ Evidence placeholder: `[EVIDENCE: SQL editor/DynamoDB console screenshots of dri
 
 ### 5. Input validation and error handling
 
-* Drive fields: title 3–120, venue 3–160, city 2–80, real `YYYY-MM-DD` date, description ≤ 1000 (`driveRules.validateDriveInput`).
+* Drive fields: title 3–120, venue 3–160, city must be Cairo, area must be one of the 12 Cairo areas, real `YYYY-MM-DD` date, description ≤ 1000 (`driveRules.validateDriveInput`); `?area=` filter rejects unknown areas with `400`.
 * Slots: `HH:MM` times, start before end, integer capacity 1–200, no overlap (`validateSlotInput`, `assertNoOverlap`).
 * Query filters: `status` enum, `dateFrom/dateTo` valid, `radius` 1–500 km; `near` geocode failure → `502`.
 * Authorization: `401` without JWT or with wrong internal key, `403` for non-organizer, `409` for non-owner/non-editable state/full slot/overlap, `404` for missing drive, `400` for validation errors. All responses use `shared/errors.js` envelope.
@@ -80,9 +80,9 @@ Verified by local and Floci smoke, which cover 400/401/403/404/409 cases; captur
 
 ### 6. Tests
 
-Automated cases DRV-01–DRV-13 are in `docs/testing.md` (health, create, slot add, filters, report, missing field, unknown id, wrong owner, overlap, full slot, cancel/delete, future completion). They are implemented in `tests/drive-api.test.js` and `tests/integration.test.js` with `node --test` and Supertest; `npm test` reports 59 tests, 59 pass, 0 fail across all seven test files.
+Automated cases DRV-01–DRV-14 are in `docs/testing.md` (health, create, slot add, filters, report, missing field, unknown id, wrong owner, overlap, full slot, cancel/delete, future completion, Cairo-only city and area rules). They are implemented in `tests/drive-api.test.js`, `tests/shared-rules.test.js` and `tests/integration.test.js` with `node --test` and Supertest; `npm test` reports 60 tests, 60 pass, 0 fail across all seven test files.
 
-Verified by `npm test` (59/59 overall) and local + Floci smoke (22/22 each), plus the public Cloudflare/Neon run in `evidence/PUBLIC-SMOKE.txt` (drive create, slot create, report with `storage:"database"`). DRV-05 additionally has live external-API evidence in `evidence/DRV-05-live-geocode.txt` (real Nominatim coordinates, cached rows and a `?near=` result with `distanceKm`).
+Verified by `npm test` (60/60 overall) and local + Floci smoke (22/22 each), plus the public Cloudflare/Neon run in `evidence/PUBLIC-SMOKE.txt` (drive create, slot create, report with `storage:"database"`). DRV-05 additionally has live external-API evidence in `evidence/DRV-05-live-geocode.txt` (real Nominatim coordinates, cached rows and a `?near=` result with `distanceKm`).
 
 ### 7. Integration work
 
@@ -109,6 +109,7 @@ Evidence placeholder: `[EVIDENCE: code links [COMMIT_HASH_HABIBA_RULES], [COMMIT
 2. **Port 8080 was already taken on the development machine.** Moved the website to **http://localhost:8090** in `infra/scripts/dev-all.js` and updated `CORS_ORIGINS`; the three APIs stayed on 3001/3002/3003. The seed script's final message was also corrected to 8090.
 3. **Floci geocode cache table.** Added `bdo_geocodes` to `infra/services/drive.sh`; the verified deployment creates nine DynamoDB tables and the cache is available. DRV-05 now has a live `?near=` capture outside `TEST_MODE=1` in `evidence/DRV-05-live-geocode.txt`.
 4. **CORS origin differs per deployment** (8090 local, 4566 Floci, Workers static-asset URL on Cloudflare). Handled with the `CORS_ORIGINS` env var; on the public deployment it is set to `https://bdo-organizer.bdo-organizer.workers.dev` and verified by the `Access-Control-Allow-Origin` health-check header in `evidence/PUBLIC-DEPLOYMENT.txt`.
+5. **Drives had to move to Cairo, and plain area geocoding was wrong.** Older drives were in Kuwait City. The API now only accepts Cairo areas, and `infra/scripts/migrate-cairo.js` moved the existing drives (1 on Floci, 16 on the public Neon database; `evidence/CAIRO-MIGRATION.txt`). Looking up "Downtown, Cairo" in Nominatim returned a guest house and "Heliopolis, Cairo" the ancient site, and adding the area to a venue made real places (Cairo Tower) unfindable, so the venue is geocoded as `<venue>, Cairo, Egypt` with `countrycodes=eg` and falls back to a fixed area-centre table.
 
 Evidence: `evidence/E2E-04-home.png` and `evidence/E2E-04-drives.png` show the SPA running on **http://localhost:8090** with `3/3 services online`; the pre-fix WAL error log screenshot is still a placeholder.
 
@@ -175,12 +176,12 @@ Verified by local + Floci smoke for 400/401/403/409 cases; the 429 branch is cap
 
 Automated cases DON-01–DON-16 are in `docs/testing.md`: valid registration/login, both roles, `me`, eligibility states, profile update, history, duplicate email, wrong password, missing token, role misuse, invalid profile, rate limit, deletion blocked by booking, Turnstile without token. Most are covered by `tests/donor-api.test.js` and `tests/integration.test.js`; DON-14 and the missing-token branch of DON-16 are now covered by `tests/pending-evidence.test.js` and captured in `evidence/DON-14-rate-limit.txt` and `evidence/DON-16-turnstile-missing-token.txt`. The live widget-token branch was then exercised from a real browser on the public site: a fresh donor registered (HTTP 201), logged out, and logged in again (HTTP 200), with the Donor Worker accepting the browser-generated token through Cloudflare `siteverify` both times. Evidence: `evidence/TURNSTILE-LIVE-VALIDATION.txt` and `evidence/TURNSTILE-LIVE-*.png`.
 
-Verified by `npm test` (59/59 overall), local + Floci smoke (22/22 each) and the public Workers + Neon run in `evidence/PUBLIC-SMOKE.txt` (register, login, eligibility, 401/409 cases); keep captured output for report evidence.
+Verified by `npm test` (60/60 overall), local + Floci smoke (22/22 each) and the public Workers + Neon run in `evidence/PUBLIC-SMOKE.txt` (register, login, eligibility, 401/409 cases); keep captured output for report evidence.
 
 ### 7. Integration work
 
 * Called by Booking: `GET /internal/donors/:id/eligibility?date=<drive date>` before a seat is held, and `POST /internal/donations` on `attended` check-in.
-* Calls Booking `GET /internal/donors/:id/active-bookings` before allowing account deletion.
+* Calls Booking `GET /internal/donors/:id/active-bookings` before allowing account deletion, and `POST /internal/donors/:id/anonymize` afterwards so booking history keeps no name or email.
 * JWT produced here is accepted by the other two services through the shared `verifyToken()` and `JWT_SECRET`; the router performs role checks.
 * Turnstile is verified server-side on register/login while the public site key is injected into the client config. The widget now re-renders on every auth screen, including after in-app navigation from logout to login; the live round trip is in `evidence/TURNSTILE-LIVE-VALIDATION.txt`.
 
@@ -188,7 +189,7 @@ Verified by local + Floci smoke: check-in `attended` records the donation; captu
 
 ### 8. Important technical decisions
 
-1. **WebCrypto (PBKDF2 + HMAC)** instead of a Node-only crypto library so identical code works in Node 22 and Workers.
+1. **WebCrypto (PBKDF2 + HMAC)** instead of a Node-only crypto library so identical code works in Node.js 24 and Workers.
 2. **Email as primary key** for users and donors, so JWT `id`, internal lookups and booking composite ids stay consistent.
 3. **Default 56-day interval** via `DONATION_INTERVAL_DAYS`, with `nextEligibleDate` computed from `lastDonationDate` or `deferredUntil`.
 4. **In-memory rate limiter** as a local stop-gap, with Cloudflare WAF rate limiting recommended for production.
@@ -235,11 +236,11 @@ Evidence placeholder: `[EVIDENCE: screenshots of booking confirmation toast, My 
 
 ### 3. Backend/API work
 
-Routes in `services/booking/routes.js` (12 total):
+Routes in `services/booking/routes.js` (13 total):
 
 | Public | Auth / internal |
 | --- | --- |
-| `GET /api/health/booking` | `POST /api/bookings`, `GET /api/bookings/mine`, `GET /api/bookings`, `POST /api/bookings/:id/cancel`, `PATCH /api/bookings/:id/check-in`, `POST /api/reminders/send`, `GET /api/reminders`, `GET /internal/drives/:id/stats`, `POST /internal/drives/:id/cancellations`, `GET /internal/donors/:id/active-bookings`, `POST /internal/reminders/daily` |
+| `GET /api/health/booking` | `POST /api/bookings`, `GET /api/bookings/mine`, `GET /api/bookings`, `POST /api/bookings/:id/cancel`, `PATCH /api/bookings/:id/check-in`, `POST /api/reminders/send`, `GET /api/reminders`, `GET /internal/drives/:id/stats`, `POST /internal/drives/:id/cancellations`, `GET /internal/donors/:id/active-bookings`, `POST /internal/donors/:id/anonymize`, `POST /internal/reminders/daily` |
 
 Runtime files: `server.js` (:3003), `lambda.js`, `worker.js`.
 
@@ -267,9 +268,9 @@ Verified by local + Floci smoke for 400/401/403/409 cases; capture placeholder r
 
 ### 6. Tests
 
-Automated cases BOK-01–BOK-19 are in `docs/testing.md`: normal booking/cancel/check-in, reminder idempotency, ineligible donor, full slot, double booking, unknown id, donor calling check-in, wrong outcome, wrong organizer, missing internal key, daily internal route. They are implemented in `tests/booking-api.test.js`, `tests/shared-rules.test.js` and `tests/integration.test.js`; the full suite is 59/59 PASS and both smoke runs are 22/22 PASS.
+Automated cases BOK-01–BOK-20 are in `docs/testing.md`: normal booking/cancel/check-in, reminder idempotency, ineligible donor, full slot, double booking, unknown id, donor calling check-in, wrong outcome, wrong organizer, missing internal key, daily internal route, live email to the Resend account owner and to another donor. They are implemented in `tests/booking-api.test.js`, `tests/shared-rules.test.js` and `tests/integration.test.js`; the full suite is 60/60 PASS and both smoke runs are 22/22 PASS.
 
-Verified by `npm test` (59/59), local + Floci smoke (22/22 each, report `storage:"s3"` on Floci) and the public Workers + Neon run in `evidence/PUBLIC-SMOKE.txt` (booking 201/409, reminders 1 sent + 1 skipped, check-in `attended`, donation recorded); keep captured output for report evidence.
+Verified by `npm test` (60/60), local + Floci smoke (22/22 each, report `storage:"s3"` on Floci) and the public Workers + Neon run in `evidence/PUBLIC-SMOKE.txt` (booking 201/409, reminders 1 sent + 1 skipped, check-in `attended`, donation recorded); keep captured output for report evidence.
 
 ### 7. Integration work
 
@@ -297,5 +298,6 @@ Evidence placeholder: `[EVIDENCE: code links [COMMIT_HASH_HALA_RESEAT], [COMMIT_
 3. **Scheduling on two clouds.** Floci's EventBridge event shape was solved with a `source === 'aws.events'` branch in `lambda.js`; Cloudflare declares a Cron Trigger `0 6 * * *` and exports `scheduled()` in `worker.js`. Both call `sendForDate()`; the organizer Emails button remains a manual fallback. On the public deployment the organizer button and `POST /internal/reminders/daily` were verified (`evidence/PUBLIC-SMOKE.txt`); a scheduled Cron Trigger run was not separately captured.
 4. **Free-tier email limits.** `EMAIL_MODE=log` locally avoids real sends; one controlled reminder run was performed with a git-ignored Resend key on the public Worker (`evidence/RESEND-LIVE-EMAIL.txt`). Resend testing mode delivers only to the account owner's address.
 5. **Booking id separator.** `bookingKey()` uses `driveId__donorId`; `idParam()` accepts the `__` separator, and local + Floci smoke verify cancel/check-in with real ids.
+6. **Donors never received emails from the public site.** Resend's shared sender `onboarding@resend.dev` only delivers to the Resend account owner; every other donor got `403`, stored as `failed`. Brevo was tried as a replacement but its sign-up phone verification failed, so Resend stayed (now tried first, with Brevo as an optional fallback in `shared/external/email.js`). The Booking Worker and the Floci Lambda use a team Resend key; a booking by the account owner was delivered (`evidence/RESEND-LIVE-EMAIL.txt`). Reaching every donor needs a verified domain.
 
 Verified by local, Floci and public smoke: 1 reminder sent + 1 skipped on the second run in each; the public manual reminder route and organizer button are evidenced in `evidence/PUBLIC-SMOKE.txt`. The Cloudflare Cron Trigger is declared in `services/booking/wrangler.toml`; a scheduled run was not separately captured, so only its code path and manual equivalent are verified.

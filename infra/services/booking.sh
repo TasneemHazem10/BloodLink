@@ -22,6 +22,13 @@ aws_f iam put-role-policy --role-name bdo-booking-role --policy-name bdo-booking
 
 aws_f logs create-log-group --log-group-name /aws/lambda/bdo-booking-service >/dev/null 2>&1 || true
 
+# Real email: put RESEND_API_KEY (and EMAIL_FROM) in infra/secrets.env. With a
+# key present the Lambda sends live email unless EMAIL_MODE=log is set
+# explicitly. Resend's test sender only reaches the Resend account owner.
+if [ -z "${EMAIL_MODE:-}" ]; then
+  if [ -n "${BREVO_API_KEY:-}" ] || [ -n "${RESEND_API_KEY:-}" ]; then EMAIL_MODE=live; else EMAIL_MODE=log; fi
+fi
+
 ENV_VARS="Variables={DATA_DRIVER=dynamo,AWS_ENDPOINT_URL=$AWS_ENDPOINT_LAMBDA,JWT_SECRET=$JWT_SECRET,INTERNAL_KEY=$INTERNAL_KEY,ORGANIZER_INVITE=$ORGANIZER_INVITE,DRIVE_SERVICE_URL=$API_URL,DONOR_SERVICE_URL=$API_URL,BOOKING_SERVICE_URL=$API_URL,CORS_ORIGINS=http://localhost:4566,EMAIL_MODE=${EMAIL_MODE:-log},BREVO_API_KEY=${BREVO_API_KEY:-},RESEND_API_KEY=${RESEND_API_KEY:-},EMAIL_FROM=${EMAIL_FROM:-Blood Drive <onboarding@resend.dev>},NODE_ENV=production}"
 
 if aws_f lambda get-function --function-name bdo-booking-service >/dev/null 2>&1; then

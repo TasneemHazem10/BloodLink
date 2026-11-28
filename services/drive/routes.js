@@ -7,6 +7,8 @@ module.exports = [
   route('GET', '/api/health/drive', c.health),
   route('GET', '/api/drives', c.listDrives),
   route('POST', '/api/drives', c.createDrive, { auth: true, roles: ['organizer'] }),
+  // Must stay before /api/drives/:id (routes match in order).
+  route('GET', '/api/drives/areas', c.listAreas),
   route('GET', '/api/drives/:id', c.getDrive),
   route('PUT', '/api/drives/:id', c.updateDrive, { auth: true, roles: ['organizer'] }),
   route('PATCH', '/api/drives/:id/status', c.changeStatus, { auth: true, roles: ['organizer'] }),

@@ -195,7 +195,49 @@ async function verify() {
   return failed;
 }
 
+// Code-only redeploy (CF_CODE_ONLY=1): ship new Worker code and the static
+// site without touching the existing secrets (DATABASE_URL, JWT_SECRET,
+// INTERNAL_KEY, ORGANIZER_INVITE stay exactly as they are on Cloudflare).
+// Only the email settings given in the environment are (re)set, on the
+// Booking Worker, which is the only service that sends email.
+async function codeOnlyDeploy() {
+  for (const service of services) workerUrls[service] = required(`${service.toUpperCase()}_WORKER_URL`);
+  const frontendUrl = required('FRONTEND_URL');
+
+  console.log('==> Bundling Cloudflare Workers');
+  run(process.execPath, ['infra/scripts/bundle-workers.js']);
+
+  const emailSecrets = Object.entries({
+    RESEND_API_KEY: process.env.RESEND_API_KEY || '',
+    BREVO_API_KEY: process.env.BREVO_API_KEY || '',
+    EMAIL_FROM: process.env.EMAIL_FROM || '',
+    EMAIL_MODE: (process.env.BREVO_API_KEY || process.env.RESEND_API_KEY) ? (process.env.EMAIL_MODE || 'live') : ''
+  }).filter(([, value]) => value);
+  if (emailSecrets.length) {
+    console.log('==> Setting email secrets on bdo-booking');
+    for (const [name, value] of emailSecrets) putSecret('booking', name, value);
+  }
+
+  console.log('==> Deploying Workers (existing secrets kept)');
+  for (const service of services) {
+    npx(['wrangler', 'deploy', ...deployFlags, '--config', finalWorkerConfig(service)], { quiet: true });
+    console.log(`  deployed bdo-${service}`);
+  }
+
+  console.log('==> Deploying static site');
+  prepareFrontend(frontendUrl, process.env.TURNSTILE_SITE_KEY);
+  npx(['wrangler', 'deploy', ...deployFlags, '--config', path.join(frontendDir, 'wrangler.toml')], { quiet: true });
+
+  const failed = await verify();
+  if (failed) {
+    console.error(`${failed} health check(s) failed. Check Worker logs with: npx wrangler tail <name>`);
+    process.exit(1);
+  }
+  console.log('CLOUDFLARE CODE DEPLOYMENT VERIFIED');
+}
+
 (async () => {
+  if (process.env.CF_CODE_ONLY === '1') return codeOnlyDeploy();
   const databaseUrl = required('DATABASE_URL');
   const jwtSecret = required('JWT_SECRET');
   const internalKey = required('INTERNAL_KEY');
